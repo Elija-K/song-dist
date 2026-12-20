@@ -354,17 +354,20 @@ function initMusic() {
     const metronomeButton = document.getElementById("play-metronom");
 
     if (songButton) {
-        songButton.addEventListener("click", PlaySong);
+        const songButtonClone = songButton.cloneNode(true);
+        songButtonClone.removeAttribute("onclick");
+        songButton.replaceWith(songButtonClone);
+        const newSongButton = document.getElementById("play-song");
+        newSongButton.addEventListener("click", PlaySong);
         updateSongButton(false);
     }
 
     if (metronomeButton) {
-        metronomeButton.addEventListener(
-            "click",
-            toggleMetronome
-        );
-        metronomeButton.disabled = false;
-        metronomeButton.classList.remove("disabled");
+        metronomeButton.replaceWith(metronomeButton.cloneNode(true));
+        const newMetronomeButton = document.getElementById("play-metronom");
+        newMetronomeButton.addEventListener("click", toggleMetronome);
+        newMetronomeButton.disabled = true;
+        newMetronomeButton.classList.add("disabled");
     }
 
     loadYouTubeAPI();

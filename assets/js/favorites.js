@@ -8,13 +8,25 @@ function getFavorites() {
 
 function addFavorites() {
     const params = new URLSearchParams(window.location.search);
-    const url = params.get("lied");
+    const url = (params.get("lied") || params.get("song") || "")
+        .replace(/\.cho$/i, "");
 
-    const titel = document.getElementsByClassName("title")[0].innerText;
+    if (!url) return;
 
-    const fav = JSON.parse(localStorage.getItem("fav")) || [];
+    const titelElement = document.getElementsByClassName("title")[0];
+    const titel = titelElement?.innerText || url;
 
-    if (fav.some(s => s.url === url)) {
+    let fav = [];
+    try {
+        const parsed = JSON.parse(localStorage.getItem("fav") || "[]");
+        fav = Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        console.warn("Ungültige Favoriten-Daten:", error);
+    }
+
+    if (fav.some(s =>
+        String(s?.url ?? "").replace(/\.cho$/i, "") === url
+    )) {
         console.log("Song bereits in den Favoriten");
         window.alert("Der Song ist bereits vorhanden in deinen Favoriten.");
         return;
@@ -32,9 +44,23 @@ function addFavorites() {
 }
 
 function removeFavorites() {
-    let favorites = JSON.parse(localStorage.getItem("fav")) || [];
+    const params = new URLSearchParams(window.location.search);
+    const url = params.get("lied") || params.get("song");
 
-    favorites = favorites.filter(s => s.url !== song);
+    if (!url) return;
+
+    let favorites = [];
+    try {
+        const parsed = JSON.parse(localStorage.getItem("fav") || "[]");
+        favorites = Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        console.warn("Ungültige Favoriten-Daten:", error);
+    }
+
+    favorites = favorites.filter(s =>
+        String(s?.url ?? "").replace(/\.cho$/i, "") !==
+        url.replace(/\.cho$/i, "")
+    );
 
     localStorage.setItem("fav", JSON.stringify(favorites));
 }

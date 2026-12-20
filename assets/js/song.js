@@ -7,6 +7,23 @@ let chordsHidden = false;
 const MIN_TRANSPOSE_STEPS = -11;
 const MAX_TRANSPOSE_STEPS = 11;
 
+function setSongControlsEnabled(enabled) {
+    [
+        "switch-chords",
+        "pdf-export",
+        "lower",
+        "higher",
+        "add-favorite",
+        "remove-favorite",
+        "play-metronom"
+    ].forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.disabled = !enabled;
+    });
+
+    updatePlaylistControls();
+}
+
 // Load the ChordPro Asset
 function loadChordPro() {
     if (window.ChordSheetJS) {
@@ -36,6 +53,7 @@ function loadPlaylistAsset() {
 // Load the Song in the HTML
 async function loadSong() {
     const songElement = document.getElementById("song");
+    setSongControlsEnabled(false);
 
     try {
         if (window.location.protocol === "file:") {
@@ -70,6 +88,7 @@ async function loadSong() {
         transposeSteps = 0;
 
         renderSong();
+        setSongControlsEnabled(true);
         setShortlinks();
         // Music playback is optional and may not be present on every page.
         if (typeof loadMusic === "function") {
@@ -84,6 +103,7 @@ async function loadSong() {
     } catch (error) {
         console.error(error);
         songElement.innerText = "Lied konnte nicht geladen werden.";
+        setSongControlsEnabled(false);
     }
 }
 
@@ -158,6 +178,10 @@ function resetTranspose() {
 // Hide and Show Chords
 function switchChords() {
     chordsHidden = !chordsHidden;
+    const button = document.getElementById("switch-chords");
+    if (button) {
+        button.innerText = chordsHidden ? "Show Chords" : "Hide Chords";
+    }
     renderSong();
 }
 
@@ -278,6 +302,11 @@ async function PDFexport() {
             padding: 0;
             text-align: left;
         `;
+
+        clone.style.color = "#111111";
+        clone.querySelectorAll("*").forEach(element => {
+            element.style.color = "#111111";
+        });
 
         wrapper.appendChild(clone);
         document.body.appendChild(wrapper);
@@ -615,11 +644,19 @@ function putinPlaylist() {
 
     const select_playlist = document.getElementById("select-playlist");
 
-    if (!select_playlist || playlists.length === 0) {
-        return;
-    }
+    if (!select_playlist) return;
 
     select_playlist.innerHTML = "";
+
+    if (playlists.length === 0) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "Keine Playlists vorhanden";
+        select_playlist.appendChild(option);
+        select_playlist.disabled = true;
+    } else {
+        select_playlist.disabled = false;
+    }
 
     playlists.forEach(playlist => {
         const option = document.createElement("option");
@@ -627,35 +664,59 @@ function putinPlaylist() {
         option.textContent = playlist;
         select_playlist.appendChild(option);
     });
+
+    if (!select_playlist.dataset.playlistChangeInitialized) {
+        select_playlist.addEventListener("change", updatePlaylistControls);
+        select_playlist.dataset.playlistChangeInitialized = "true";
+    }
+    updatePlaylistControls();
+}
+
+function updatePlaylistControls() {
+    const select = document.getElementById("select-playlist");
+    const hasPlaylist = !!select?.value && !select.disabled;
+    ["add-playlist", "remove-playlist"].forEach(id => {
+        const button = document.getElementById(id);
+        if (button) button.disabled = !hasPlaylist;
+    });
 }
 
 // Add to Playlist
 function addPlaylist() {
-    const playlist_name = document.getElementById("select-playlist").value;
+    const select = document.getElementById("select-playlist");
+    const playlist_name = select?.value;
+    if (!playlist_name) return;
+
     const params = new URLSearchParams(window.location.search);
-    const song_url = params.get("lied");
-    const song_titel = document.getElementsByClassName("title")[0].innerText
+    const song_url = params.get("lied") || params.get("song");
+    if (!song_url) return;
+
+    const titleElement = document.getElementsByClassName("title")[0];
+    const song_titel = titleElement?.innerText || song_url;
     const song_artist = "Not Implemented"
     addtoPlaylist(song_url, song_titel, song_artist, playlist_name)
 }
 
 // Remove from Playlist
 function removePlaylist() {
-    const playlist_name = document.getElementById("select-playlist").value;
+    const select = document.getElementById("select-playlist");
+    const playlist_name = select?.value;
+    if (!playlist_name) return;
+
     const params = new URLSearchParams(window.location.search);
-    const song_url = params.get("lied");
+    const song_url = params.get("lied") || params.get("song");
+    if (!song_url) return;
 
     removefromPlaylist(song_url, playlist_name);
 }
 
 // Initialize
 function init() {
+    setSongControlsEnabled(false);
     setShortlinks();
     putinPlaylist();
     checkShortlinks("", "");
     loadSong();
-    document.getElementById("play-metronom")
-        .addEventListener("click", toggleMetronome);
 }
 
 if (document.readyState === "loading") {

@@ -42,6 +42,11 @@ function readArray(key) {
 
 // ================= SONG-SUCHE =================
 
+function newsearch() {
+    const input = document.querySelector('#search, input[type="search"]');
+    displaySongs(input?.value || '');
+}
+
 async function list_song() {
     const list = document.querySelector('#search-list');
     const input = document.querySelector('#search, input[type="search"]');
@@ -266,6 +271,12 @@ function downloadPlaylist(key, name) {
 }
 
 function importPlaylist(file) {
+    const validExtension = /\.jspl$/i.test(file.name);
+    if (!validExtension) {
+        window.alert('Die Datei muss die Erweiterung .jspl haben.');
+        return;
+    }
+
     const reader = new FileReader();
 
     reader.addEventListener('load', () => {
@@ -278,6 +289,24 @@ function importPlaylist(file) {
             return;
         }
 
+        const entries = Array.isArray(data)
+            ? data
+            : data && typeof data === 'object' && Array.isArray(data.songs)
+                ? data.songs
+                : null;
+
+        const validPlaylist = entries !== null && entries.every(entry =>
+            typeof entry === 'string' ||
+            (entry && typeof entry === 'object' &&
+                typeof entry.url === 'string' &&
+                entry.url.trim())
+        );
+
+        if (!validPlaylist) {
+            window.alert('Die Playlist-Datei hat ein ungültiges Format.');
+            return;
+        }
+
         const filename = file.name.replace(/\.jspl$/i, '').trim();
         const name = window.prompt('Name der importierten Playlist:', filename);
 
@@ -285,8 +314,8 @@ function importPlaylist(file) {
 
         const key = `jspl_${name.trim()}`;
 
-        if (localStorage.getItem(key) !== null &&
-            !window.confirm(`Playlist „${name.trim()}“ überschreiben?`)) {
+        if (localStorage.getItem(key) !== null) {
+            window.alert('Eine Playlist mit diesem Namen existiert bereits.');
             return;
         }
 

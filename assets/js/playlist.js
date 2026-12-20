@@ -1,20 +1,31 @@
 function createPlaylist(name) {
-    // Create a Playlist
-    localStorage.setItem("jspl_" + name, JSON.stringify([]))
+    const trimmedName = String(name ?? "").trim();
+    if (!trimmedName) return false;
+
+    const key = "jspl_" + trimmedName;
+    if (localStorage.getItem(key) !== null) return false;
+
+    localStorage.setItem(key, JSON.stringify([]));
+    return true;
 }
 
 function addtoPlaylist(url, titel, artist, name) {
-    const playlist_name = "jspl_" + name
-    // Add a Song to a Playlist
-    // Beispiel: [{ titel: "Boxenstopp 2026 10 18", songs: [ { id: 1, url: "Gott-isch-mit-uus", titel: "Gott isch mit üüs", artist: "Eden Music" }, { id: 2, url: "jesus-sohn-vo-gott", titel: "Jesus, Sohn vo Gott", artist: "Ligu Lehm" }, { id: 3, url: "abba", titel: "Abba", artist: "Eden Music"}]}]
-    // const titel = "Boxenstopp 2026 10 18";
-    // const songs = [{ id: 1, url: "Gott-isch-mit-uus", titel: "Gott isch mit üüs", artist: "Eden Music" }, { id: 2, url: "jesus-sohn-vo-gott", titel: "Jesus, Sohn vo Gott", artist: "Ligu Lehm" }, { id: 3, url: "abba", titel: "Abba", artist: "Eden Music"}];
-    // localStorage.setItem(titel, JSON.stringify(songs));
-    
     const key = "jspl_" + name;
-    const playlist = JSON.parse(localStorage.getItem(key) || "[]");
+    let playlist;
+    try {
+        const data = JSON.parse(localStorage.getItem(key) || "[]");
+        playlist = Array.isArray(data) ? data :
+            (Array.isArray(data?.songs) ? data.songs : []);
+    } catch (error) {
+        console.error("Playlist konnte nicht gelesen werden:", error);
+        return;
+    }
 
-    if (playlist.some(s => s.url === url)) {
+    const normalizedUrl = String(url).replace(/\.cho$/i, "");
+
+    if (playlist.some(s =>
+        String(s?.url ?? "").replace(/\.cho$/i, "") === normalizedUrl
+    )) {
         console.log("Song bereits vorhanden");
         window.alert("Dieser Song ist schon vorhanden");
         return;
@@ -35,13 +46,28 @@ function addtoPlaylist(url, titel, artist, name) {
 function removefromPlaylist(song, name) {
     const key = "jspl_" + name;
 
-    let playlist = JSON.parse(localStorage.getItem(key)) || [];
+    let data;
+    try {
+        data = JSON.parse(localStorage.getItem(key) || "[]");
+    } catch (error) {
+        console.error("Playlist konnte nicht gelesen werden:", error);
+        return;
+    }
 
-    // Song anhand der URL entfernen
-    playlist = playlist.filter(s => s.url !== song);
+    const normalizedSong = String(song).replace(/\.cho$/i, "");
+    const isWrapper = data && !Array.isArray(data) && Array.isArray(data.songs);
+    const playlist = isWrapper ? data.songs : data;
 
-    // Aktualisierte Playlist speichern
-    localStorage.setItem(key, JSON.stringify(playlist));
+    if (!Array.isArray(playlist)) return;
+
+    const updated = playlist.filter(s =>
+        String(s?.url ?? "").replace(/\.cho$/i, "") !== normalizedSong
+    );
+
+    localStorage.setItem(
+        key,
+        JSON.stringify(isWrapper ? { ...data, songs: updated } : updated)
+    );
 }
 
 function deletePlaylist(name) {
@@ -71,7 +97,16 @@ function listPlaylist() {
 
 function createPlaylistWithName() {
     const name = prompt("Wie soll die Playlist heissen?");
-    createPlaylist(name);
+    const trimmedName = String(name ?? "").trim();
+    if (!trimmedName) {
+        alert("Bitte einen Namen für die Playlist eingeben.");
+        return;
+    }
+
+    if (!createPlaylist(trimmedName)) {
+        alert("Eine Playlist mit diesem Namen existiert bereits.");
+        return;
+    }
     location.reload();
     
 }

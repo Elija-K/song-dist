@@ -20,21 +20,21 @@
             <button class="music song-settings" id="play-metronom">Play Metronom</button>
         </div>
         <div id="song-specific" class="div-song-settings">
-            <button class="song-specific song-settings" id="switch-chords" onclick="switchChords()">Hide Chords</button>
-            <button class="song-specific song-settings" id="pdf-export" onclick="PDFexport()">PDF Export</button>
+            <button class="song-specific song-settings" id="switch-chords" onclick="switchChords()" disabled>Hide Chords</button>
+            <button class="song-specific song-settings" id="pdf-export" onclick="PDFexport()" disabled>PDF Export</button>
         </div>
         <div id="transpose" class="div-song-settings">
-            <button class="transpose song-settings" id="lower" onclick="transpose('l')">-</button>
+            <button class="transpose song-settings" id="lower" onclick="transpose('l')" disabled>-</button>
             <b class="transpose song-settings" id="transpose-num">0</b>
-            <button class="transpose song-settings" id="higher" onclick="transpose('h')">+</button>
+            <button class="transpose song-settings" id="higher" onclick="transpose('h')" disabled>+</button>
         </div>
         <div id="favorite" class="div-song-settings">
-            <button class="favorite song-settings" id="add-favorite" onclick="addFavorites()">Add Favorite</button>
-            <button class="favorite song-settings" id="remove-favorite" onclick="removeFavorites()">Remove Favorite</button>
+            <button class="favorite song-settings" id="add-favorite" onclick="addFavorites()" disabled>Add Favorite</button>
+            <button class="favorite song-settings" id="remove-favorite" onclick="removeFavorites()" disabled>Remove Favorite</button>
         </div>
         <div id="playlist" class="div-song-settings">
-            <button class="playlist song-settings" id="add-playlist" onclick="addPlaylist()">Add to Playlist</button>
-            <button class="playlist song-settings" id="remove-playlist" onclick="removePlaylist()">Remove from Playlist</button>
+            <button class="playlist song-settings" id="add-playlist" onclick="addPlaylist()" disabled>Add to Playlist</button>
+            <button class="playlist song-settings" id="remove-playlist" onclick="removePlaylist()" disabled>Remove from Playlist</button>
             <select class="playlist song-settings" id="select-playlist" name="Playlist">
                 <option value="none">Keine Playlists vorhanden</option>
             </select>
