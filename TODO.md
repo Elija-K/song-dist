@@ -1,21 +1,8 @@
 ### P0 – Blocker & kritische Bugfixes (sofort vor dem Release)
-- [x] Play/Pause-Funktion des YouTube-Players reparieren (doppelte Eventhandler).
-- [x] Fehlenden Funktionsaufruf newsearch() in der Suche korrigieren.
-- [x] Entfernen von einzelnen Favoriten reparieren.
-- [x] Buttons deaktivieren, solange ein Song noch nicht geladen ist.
-- [x] Playlist-Buttons deaktivieren, wenn keine Playlist vorhanden ist.
-- [x] Erstellen von Playlists ohne Namen verhindern.
-- [x] Verhindern, dass gleichnamige Playlists überschrieben werden.
-- [x] Playlist-Import auf ungültige Dateien überprüfen.
-- [x] Hide Chords Button zu Show Chords ändern, wenn die Akkorde ausgeblendet sind.
-- [x] Textfarbe beim PDF-Export im Dark Mode überprüfen.
 - [ ] Favicon für JustSongs erstellen.
 - [ ] Alle Songtexte und Akkorde kontrollieren.
 
 ### P1 – Hohe Priorität: UX, Responsiveness & Stabilität
-- [X] Ganze Webseite für Handys und Tablets optimieren.
-- [X] Navbar und Footer für kleine Bildschirme anpassen.
-- [X] Einheitliche Sprache auf der ganzen Webseite.
 - [ ] Favoriten und Playlists ein- und ausklappbar machen.
 - [ ] Fehlerseiten für nicht vorhandene Songs erstellen.
 
