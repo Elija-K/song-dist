@@ -150,7 +150,7 @@ function updateSongButton(enabled) {
     button.disabled = !enabled;
     button.classList.toggle("disabled", !enabled);
 
-    if (!enabled) button.innerText = "Play Song";
+    if (!enabled) button.innerText = "Lied abspielen";
 }
 
 // Player Status
@@ -160,8 +160,8 @@ function onPlayerStateChange(event) {
 
     button.innerText =
         event.data === YT.PlayerState.PLAYING
-            ? "Pause Song"
-            : "Play Song";
+            ? "Lied pausieren"
+            : "Lied abspielen";
 }
 
 // Fehlerbehandlung
@@ -298,7 +298,7 @@ async function startMetronome() {
     const button = document.getElementById("play-metronom");
 
     if (button) {
-        button.innerText = "Stop Metronom";
+        button.innerText = "Metronom stoppen";
     }
 }
 
@@ -321,7 +321,7 @@ function stopMetronome() {
     const button = document.getElementById("play-metronom");
 
     if (button) {
-        button.innerText = "Play Metronom";
+        button.innerText = "Metronom starten";
     }
 }
 

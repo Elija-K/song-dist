@@ -1,4 +1,3 @@
-
  // JustSongs – Suche, Favoriten- und Playlist-Übersicht
 let allSongs = [];
 let songLoadPromise = null;
@@ -43,13 +42,13 @@ function readArray(key) {
 // ================= SONG-SUCHE =================
 
 function newsearch() {
-    const input = document.querySelector('#search, input[type="search"]');
+    const input = document.querySelector('input[type="search"]');
     displaySongs(input?.value || '');
 }
 
 async function list_song() {
     const list = document.querySelector('#search-list');
-    const input = document.querySelector('#search, input[type="search"]');
+    const input = document.querySelector('input[type="search"]');
 
     if (!list) return;
 
@@ -64,7 +63,7 @@ async function list_song() {
 
     if (songLoadPromise) return songLoadPromise;
 
-    list.textContent = 'Songs werden geladen...';
+    list.textContent = 'Lieder werden geladen ...';
 
     songLoadPromise = (async () => {
         const response = await fetch('/songs/manifest.json');
@@ -138,7 +137,7 @@ async function list_song() {
         songLoadPromise = null;
 
         console.error('Songs konnten nicht geladen werden:', error);
-        list.textContent = 'Songs konnten nicht geladen werden.';
+        list.textContent = 'Die Lieder konnten nicht geladen werden.';
     }
 }
 
@@ -168,11 +167,11 @@ function displaySongs(searchText = '') {
     list.replaceChildren(fragment);
 
     if (!found.length) {
-        list.textContent = 'Keine Songs gefunden.';
+        list.textContent = 'Keine Lieder gefunden.';
     }
 
     if (counter) {
-        counter.textContent = `Deine Suche - ${found.length}`;
+        counter.textContent = `Suchergebnisse - ${found.length}`;
     }
 }
 
@@ -245,7 +244,7 @@ function list_favorites() {
 function deleteAllFavorites() {
     if (!readArray('fav').length) return;
 
-    if (!window.confirm('Alle Favoriten wirklich löschen?')) return;
+    if (!window.confirm('Möchtest du wirklich alle Favoriten löschen?')) return;
 
     localStorage.removeItem('fav');
     list_favorites();
@@ -285,7 +284,7 @@ function importPlaylist(file) {
         try {
             data = JSON.parse(reader.result);
         } catch (error) {
-            window.alert('Die Playlist-Datei ist keine gültige JSON-Datei.');
+            window.alert('Die Wiedergabelisten-Datei enthält kein gültiges JSON.');
             return;
         }
 
@@ -303,19 +302,19 @@ function importPlaylist(file) {
         );
 
         if (!validPlaylist) {
-            window.alert('Die Playlist-Datei hat ein ungültiges Format.');
+            window.alert('Die Wiedergabelisten-Datei hat ein ungültiges Format.');
             return;
         }
 
         const filename = file.name.replace(/\.jspl$/i, '').trim();
-        const name = window.prompt('Name der importierten Playlist:', filename);
+        const name = window.prompt('Name der importierten Wiedergabeliste:', filename);
 
         if (!name || !name.trim()) return;
 
         const key = `jspl_${name.trim()}`;
 
         if (localStorage.getItem(key) !== null) {
-            window.alert('Eine Playlist mit diesem Namen existiert bereits.');
+            window.alert('Eine Wiedergabeliste mit diesem Namen existiert bereits.');
             return;
         }
 
@@ -324,7 +323,7 @@ function importPlaylist(file) {
     });
 
     reader.addEventListener('error', () => {
-        window.alert('Die Playlist-Datei konnte nicht gelesen werden.');
+        window.alert('Die Wiedergabelisten-Datei konnte nicht gelesen werden.');
     });
 
     reader.readAsText(file);
@@ -344,12 +343,12 @@ function setupManagementButtons() {
     }
 
     const createButton = [...document.querySelectorAll('button, a')]
-        .find(element => element.textContent.trim() === 'Playlist erstellen');
+        .find(element => element.textContent.trim() === 'Wiedergabeliste erstellen');
 
     if (createButton && !document.querySelector('[data-import-playlist]')) {
         const importButton = document.createElement('button');
         importButton.type = 'button';
-        importButton.textContent = 'Playlist importieren';
+        importButton.textContent = 'Wiedergabeliste importieren';
         importButton.className = createButton.className;
         importButton.dataset.importPlaylist = 'true';
 
@@ -420,7 +419,7 @@ function list_playlist() {
 
         const downloadButton = document.createElement('button');
         downloadButton.type = 'button';
-        downloadButton.textContent = 'Playlist herunterladen';
+        downloadButton.textContent = 'Wiedergabeliste herunterladen';
         downloadButton.className = 'playlist-action';
         downloadButton.style.background = 'none';
         downloadButton.style.border = 'none';
@@ -433,14 +432,14 @@ function list_playlist() {
 
         const deleteButton = document.createElement('button');
         deleteButton.type = 'button';
-        deleteButton.textContent = 'Playlist löschen';
+        deleteButton.textContent = 'Wiedergabeliste löschen';
         deleteButton.className = 'playlist-action';
         deleteButton.style.background = 'none';
         deleteButton.style.border = 'none';
         deleteButton.style.cursor = 'pointer';
         deleteButton.style.padding = '0';
         deleteButton.addEventListener('click', () => {
-            if (!window.confirm(`Playlist „${name}“ wirklich löschen?`)) return;
+            if (!window.confirm(`Möchtest du die Wiedergabeliste „${name}“ wirklich löschen?`)) return;
 
             localStorage.removeItem(key);
             list_playlist();
@@ -481,7 +480,7 @@ function list_playlist() {
             section.appendChild(ul);
         } else {
             const empty = document.createElement('p');
-            empty.textContent = 'Keine Songs in dieser Playlist.';
+            empty.textContent = 'Keine Lieder in dieser Wiedergabeliste.';
             section.appendChild(empty);
         }
 
@@ -491,11 +490,11 @@ function list_playlist() {
     list.replaceChildren(fragment);
 
     if (counter) {
-        counter.textContent = `Deine Playlists - ${playlistKeys.length}`;
+        counter.textContent = `Deine Wiedergabelisten - ${playlistKeys.length}`;
     }
 
     if (playlistKeys.length === 0) {
-        list.textContent = 'Keine Playlists gefunden.';
+        list.textContent = 'Keine Wiedergabelisten gefunden.';
     }
 }
 

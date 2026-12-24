@@ -70,6 +70,8 @@ body.dark-mode {
 
 #navbar ul {
     display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
     align-items: center;
     justify-content: center;
     gap: 30px;
@@ -84,6 +86,7 @@ body.dark-mode {
     color: var(--text-color);
     text-decoration: none;
     font-weight: 600;
+    white-space: nowrap;
     border-radius: 0.4rem;
     transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -188,4 +191,92 @@ button:disabled {
 p {
     margin-left: 35%;
     margin-right: 35%;
+}
+
+@media (max-width: 700px) {
+    body {
+        padding-top: 4.5rem;
+        padding-bottom: 7rem;
+    }
+
+    p {
+        margin-left: 1rem;
+        margin-right: 1rem;
+    }
+
+    #navbar {
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 0.25rem 0.5rem;
+    }
+
+    #navbar ul {
+        flex: 1 1 auto;
+        justify-content: space-around;
+        gap: 0;
+    }
+
+    #navbar a {
+        padding: 0.65rem 0.35rem;
+        font-size: 0.82rem;
+    }
+
+    #change-bright,
+    #search {
+        flex: 0 0 auto;
+        margin: 0.25rem;
+    }
+
+    #footer {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 0.5rem;
+    }
+
+    #footer ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0 0.5rem;
+        width: 100%;
+    }
+
+    #footer li {
+        max-width: 100%;
+    }
+
+    #footer li:last-child {
+        flex-basis: 100%;
+        text-align: center;
+    }
+
+    #footer a {
+        padding: 0.5rem 0.35rem;
+        font-size: 0.82rem;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding-top: 7rem;
+    }
+
+    #navbar ul {
+        flex-basis: 100%;
+        justify-content: space-between;
+    }
+
+    #navbar a {
+        padding-inline: 0.25rem;
+        font-size: 0.75rem;
+    }
+
+    #change-bright,
+    #search {
+        height: 2.25rem;
+    }
+
+    #footer a {
+        padding: 0.35rem 0.25rem;
+        font-size: 0.75rem;
+    }
 }

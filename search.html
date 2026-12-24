@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +11,7 @@
     <div id="navbar"></div>
     <h1>Die grosse Suche</h1>
     <div id="suche">
-        <p id="search-p">Suche hier: <input type="search" name="q" placeholder="Super Lied" oninput="newsearch()" onchange="newsearch()"></p>
+        <p id="search-p">Suche hier: <input type="search" name="q" placeholder="Lied suchen" oninput="newsearch()" onchange="newsearch()"></p>
         <div id="favoriten">
             <h2 id="favorites-counter">Deine Favoriten - 0</h2>
             <div id="favoriten-list">
@@ -19,13 +19,13 @@
             </div>
         </div>
         <div id="playlists">
-            <h2 id="playlist-counter">Deine Playlists - 0</h2>
-            <button type="button" id="create-playlist" onclick="createPlaylistWithName()">Playlist erstellen</button>
+            <h2 id="playlist-counter">Deine Wiedergabelisten - 0</h2>
+            <button type="button" id="create-playlist" onclick="createPlaylistWithName()">Wiedergabeliste erstellen</button>
             <div id="playlist-list">
-                <p>Keine Playlists gefunden</p>
+                <p>Keine Wiedergabelisten gefunden</p>
                 <div class="playlist-actions">
-                    <button type="button" id="delete-playlist" onclick="deletePlaylist()">Playlist löschen</button>
-                    <button type="button" id="share-playlist" onclick="sharePlaylist()">Playlist teilen</button>
+                    <button type="button" id="delete-playlist" onclick="deletePlaylist()">Wiedergabeliste löschen</button>
+                    <button type="button" id="share-playlist" onclick="sharePlaylist()">Wiedergabeliste teilen</button>
                 </div>
                 <div id="playlist-setting"></div>
             </div>
@@ -33,7 +33,7 @@
         <div id="search-result">
             <h2 id="search-counter">Deine Suche - 0</h2>
             <div id="search-list">
-                <p>Ein Problem ist aufgetreten?</p>
+                <p>Bei der Suche ist ein Problem aufgetreten.</p>
             </div>
         </div>
     </div>

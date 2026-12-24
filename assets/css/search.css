@@ -1,19 +1,38 @@
 body {
-    padding-left: 30%;
-    text-align: left;
-}
-#search-p {
-    padding-left: 20%;
-    text-align: left;
-}
-h1 {
-    padding-left: 20%;
+    padding-left: 0;
     text-align: left;
 }
 
-.song-li {
-    margin: 10px;
+h1,
+#suche {
     width: 100%;
+    max-width: 60rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+h1 {
+    text-align: left;
+}
+
+#suche p {
+    margin: 1rem 0;
+}
+
+#search-p {
+    padding: 0;
+    text-align: left;
+}
+
+#search-p input[type="search"] {
+    max-width: 100%;
+}
+
+.song-li {
+    margin: 10px 0;
+    width: auto;
 }
 
 .song-tag {

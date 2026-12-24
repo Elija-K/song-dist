@@ -28,7 +28,7 @@ function addFavorites() {
         String(s?.url ?? "").replace(/\.cho$/i, "") === url
     )) {
         console.log("Song bereits in den Favoriten");
-        window.alert("Der Song ist bereits vorhanden in deinen Favoriten.");
+        window.alert("Das Lied ist bereits in deinen Favoriten.");
         return;
     }
     const nextId = Math.max(0, ...fav.map(s => s.id)) + 1;

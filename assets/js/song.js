@@ -180,7 +180,7 @@ function switchChords() {
     chordsHidden = !chordsHidden;
     const button = document.getElementById("switch-chords");
     if (button) {
-        button.innerText = chordsHidden ? "Show Chords" : "Hide Chords";
+        button.innerText = chordsHidden ? "Akkorde einblenden" : "Akkorde ausblenden";
     }
     renderSong();
 }
@@ -238,7 +238,7 @@ function checkShortlinks(youtube, spotify) {
 
 // Play Song (needs YouTube)
 function playSong() {
-    alert("Noch nicht implementiert");
+    alert("Diese Funktion ist noch nicht verfügbar.");
 }
 
 // PDF Export
@@ -246,12 +246,12 @@ async function PDFexport() {
     const song = document.getElementById("song");
 
     if (!song) {
-        alert("Song nicht gefunden.");
+        alert("Das Lied wurde nicht gefunden.");
         return;
     }
 
     if (!window.html2canvas || !window.jspdf) {
-        alert("PDF-Bibliotheken sind nicht geladen.");
+        alert("Die PDF-Bibliotheken wurden nicht geladen.");
         return;
     }
 
@@ -532,7 +532,7 @@ async function PDFexport() {
             pdf.setTextColor(105, 115, 125);
 
             pdf.text(
-                "Ein Songbuch von Elija Käser - songbuch.justsomeone.ch",
+                "Ein Liederbuch von Elija Käser",
                 margin,
                 pageHeight - 13
             );
@@ -616,7 +616,7 @@ async function PDFexport() {
         }
 
         // Download PDF
-        const filename = (document.title || "Song")
+        const filename = (document.title || "Lied")
             .replace(/[\\/:*?"<>|]/g, "_") + ".pdf";
 
         pdf.save(filename);
@@ -624,7 +624,7 @@ async function PDFexport() {
     } catch (error) {
         console.error("PDF export failed:", error);
         alert(
-            "PDF konnte nicht erstellt werden: " +
+            "Das PDF konnte nicht erstellt werden: " +
             error.message
         );
 
@@ -651,7 +651,7 @@ function putinPlaylist() {
     if (playlists.length === 0) {
         const option = document.createElement("option");
         option.value = "";
-        option.textContent = "Keine Playlists vorhanden";
+        option.textContent = "Keine Wiedergabelisten vorhanden";
         select_playlist.appendChild(option);
         select_playlist.disabled = true;
     } else {

@@ -13,8 +13,20 @@ async function set_extras() {
         footer_response.text()
     ]);
 
-    document.body.insertAdjacentHTML('afterbegin', navbar);
-    document.body.insertAdjacentHTML('beforeend', footer);
+    const navbarElement = document.getElementById('navbar');
+    const footerElement = document.getElementById('footer');
+
+    if (navbarElement) {
+        navbarElement.outerHTML = navbar;
+    } else {
+        document.body.insertAdjacentHTML('afterbegin', navbar);
+    }
+
+    if (footerElement) {
+        footerElement.outerHTML = footer;
+    } else {
+        document.body.insertAdjacentHTML('beforeend', footer);
+    }
 
     document.dispatchEvent(new CustomEvent('extrasloaded'));
 }

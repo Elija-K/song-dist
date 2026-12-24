@@ -27,7 +27,7 @@ function addtoPlaylist(url, titel, artist, name) {
         String(s?.url ?? "").replace(/\.cho$/i, "") === normalizedUrl
     )) {
         console.log("Song bereits vorhanden");
-        window.alert("Dieser Song ist schon vorhanden");
+        window.alert("Dieses Lied ist bereits in der Wiedergabeliste.");
         return;
     }
 
@@ -96,15 +96,15 @@ function listPlaylist() {
     }
 
 function createPlaylistWithName() {
-    const name = prompt("Wie soll die Playlist heissen?");
+    const name = prompt("Wie soll die Wiedergabeliste heissen?");
     const trimmedName = String(name ?? "").trim();
     if (!trimmedName) {
-        alert("Bitte einen Namen für die Playlist eingeben.");
+        alert("Bitte gib einen Namen für die Wiedergabeliste ein.");
         return;
     }
 
     if (!createPlaylist(trimmedName)) {
-        alert("Eine Playlist mit diesem Namen existiert bereits.");
+        alert("Eine Wiedergabeliste mit diesem Namen existiert bereits.");
         return;
     }
     location.reload();
