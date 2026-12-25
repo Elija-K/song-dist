@@ -1,17 +1,18 @@
 {title: A miner Stell}
-{artist: Esther Salathé}
+{artist: Adonia}
 {key: D}
+{tempo: 60}
+{meta: youtube https://music.youtube.com/watch?v=2IX5FMwz46o}
+{meta: spotify https://open.spotify.com/intl-de/track/1ZOnGn2I9rTR7khbPOhCsK}
 
-{comment: Strophe}
-[D] [A] [Bm] [G]
-A miner Stell hesch du es Lide uf di gnoh
-A miner Stell hesch dini Händ durchbore loh
-A miner Stell hesch mini Sünde uf di gnoh
-A miner Stell hesch du dis eigne Lebe loh
+{comment: Vers}
+A miner [D]Stell hesch du es Lide uf di [Em/D]gnoh
+A miner [C]Stell hesch dini [G/B]Händ durchbore [D/A]loh [A]
+A miner [D]Stell hesch mini Sünde uf di [Em/D]gnoh
+A miner [C]Stell hesch du dis [G/B]eigne Lebe [D/A]loh [A]
 
-{comment: Refrain}
-[G] [D] [A] [Bm] [G] [A] [D]
-Jesus dini liebi isch so unendlech gross
-Wie lieb, wie lieb muesch du mi ha?
-I Stah da u stuhne bloss u bete di ah
-I bete di mi Jesus ah
+{comment: Chorus}
+[D]Jesus dini [G]Liebi isch so [A]unendlech [D]gross
+Wie [Bm]lieb, wie [E/G#]lieb muesch du mi [Asus]ha? [A]
+I stah [D]da u [G]stuhne bloss u [A]bete di [D]ah
+I [Bm]bete [Em7]di mi [G/A]Jesus [D]ah

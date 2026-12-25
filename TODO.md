@@ -1,7 +1,7 @@
 ### P0 – Blocker & kritische Bugfixes (sofort vor dem Release)
-- [ ] Favicon für JustSongs erstellen.
-- [ ] Alle Songtexte und Akkorde kontrollieren.
-
+- [X] Favicon für JustSongs erstellen.
+- [X] Alle Songtexte und Akkorde kontrollieren.
+    
 ### P1 – Hohe Priorität: UX, Responsiveness & Stabilität
 - [ ] Favoriten und Playlists ein- und ausklappbar machen.
 - [ ] Fehlerseiten für nicht vorhandene Songs erstellen.

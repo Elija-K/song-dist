@@ -2,6 +2,7 @@
 
 // Global variables
 let originalSong = null;
+let originalChordPro = null;
 let transposeSteps = 0;
 let chordsHidden = false;
 const MIN_TRANSPOSE_STEPS = -11;
@@ -11,6 +12,7 @@ function setSongControlsEnabled(enabled) {
     [
         "switch-chords",
         "pdf-export",
+        "chordpro-export",
         "lower",
         "higher",
         "add-favorite",
@@ -18,7 +20,10 @@ function setSongControlsEnabled(enabled) {
         "play-metronom"
     ].forEach(id => {
         const element = document.getElementById(id);
-        if (element) element.disabled = !enabled;
+        if (element) {
+            element.disabled = !enabled;
+            element.classList.toggle("disabled", !enabled);
+        }
     });
 
     updatePlaylistControls();
@@ -85,6 +90,7 @@ async function loadSong() {
         const parser = new ChordSheetJS.ChordProParser();
 
         originalSong = parser.parse(chordPro);
+        originalChordPro = chordPro;
         transposeSteps = 0;
 
         renderSong();
@@ -239,6 +245,29 @@ function checkShortlinks(youtube, spotify) {
 // Play Song (needs YouTube)
 function playSong() {
     alert("Diese Funktion ist noch nicht verfügbar.");
+}
+
+// Download the original ChordPro source
+function downloadChordPro() {
+    if (!originalChordPro) {
+        alert("Die ChordPro-Datei wurde nicht gefunden.");
+        return;
+    }
+
+    const blob = new Blob([originalChordPro], {
+        type: "text/plain;charset=utf-8"
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const filename = (document.title || "Lied")
+        .replace(/[\\/:*?"<>|]/g, "_") + ".cho";
+
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
 }
 
 // PDF Export

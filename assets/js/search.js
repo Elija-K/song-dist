@@ -5,10 +5,8 @@ let songLoadPromise = null;
 function songLink(identifier) {
     const slug = String(identifier || '').trim().replace(/\.cho$/i, '');
 
-    // Beide URL-Parameter werden unterstützt.
     const params = new URLSearchParams({
-        lied: slug,
-        song: slug
+        lied: slug
     });
 
     return `/song.html?${params}`;

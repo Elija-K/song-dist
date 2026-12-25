@@ -1,84 +1,79 @@
-{title: Jesus ist Kommen}
+{title: Jesus ist kommen}
 {artist: Johann Ludwig Konrad Allendorf}
 {key: G}
+{tempo: 134}
+{time: 3/4}
+{meta: youtube https://music.youtube.com/watch?v=Cr3V0WpSYzs}
+{meta: spotify https://open.spotify.com/intl-de/track/30ohGegDLGBkmMJ4AuEe1r}
 
-{comment: Strophe 1}
-[G] [D] [G] [C] [G] [D] [G]
-Jesus ist kommen, Grund ewiger Freude;
-A und O, Anfang und Ende steht da.
-Gottheit und Menschheit vereinen sich beide;
-Schöpfer, wie kommst du uns Menschen so nah!
-Himmel und Erde, erzählet's den Heiden:
-Jesus ist kommen, Grund ewiger Freuden.
+{comment: Vers 1}
+[G]Jesus ist kommen, Grund ewiger Freude;
+[Em]A und O, Anfang und Ende steht da.
+[G/D]Gottheit und Menschheit ver[C]einen sich beide;
+[G/B]Schöpfer, wie kommst du uns [C]Menschen so nah!
+[B/D#]Himmel und [Em]Erde, er[D/F#]zählet's den [G]Heiden:
+[C]Jesus ist [G/B]kommen, Grund [D]ewiger [G]Freuden.
 
-{comment: Strophe 2}
-[G] [D] [G] [C] [G] [D] [G]
-Jesus ist kommen, nun springen die Bande,
-Stricke des Todes, die reißen entzwei.
-Unser Durchbrecher ist nunmehr vorhanden;
-er, der Sohn Gottes, der machet recht frei,
-bringet zu Ehren aus Sünde und Schande;
-Jesus ist kommen, nun springen die Bande.
+{comment: Vers 2}
+[G]Jesus ist kommen, nun springen die Bande,
+[Em]Stricke des Todes, die reissen entzwei.
+[G/D]Unser Durchbrecher ist [C]nunmehr vorhanden;
+[G/B]er, der Sohn Gottes, der [C]machet recht frei,
+[B/D#]bringet zu [Em]Ehren aus [D/F#]Sünde und [G]Schande;
+[C]Jesus ist [G/B]kommen, nun [D]springen die [G]Bande.
 
-{comment: Strophe 3}
-[G] [D] [G] [C] [G] [D] [G]
-Jesus ist kommen, der starke Erlöser,
-bricht dem gewappneten Starken ins Haus,
-sprenget des Feindes befestigte Schlösser,
-führt die Gefangenen siegend heraus.
-Fühlst du den Stärkeren, Satan, du Böser?
-Jesus ist kommen, der starke Erlöser.
+{comment: Vers 3}
+[G]Jesus ist kommen, der starke Erlöser,
+[Em]bricht dem gewappneten Starken ins Haus,
+[G/D]sprenget des Feindes be[C]festigte Schlösser,
+[G/B]führt die Gefangenen [C]siegend heraus.
+[B/D#]Fühlst du den [Em]Stärkeren, [D/F#]Satan, du [G]Böser?
+[C]Jesus ist [G/B]kommen, der [D]starke Er[G]löser.
 
-{comment: Strophe 4}
-[G] [D] [G] [C] [G] [D] [G]
-Jesus ist kommen, der Fürste des Lebens,
-sein Tod verschlinget den ewigen Tod.
-Gibt uns, ach höret's doch ja nicht vergebens,
-ewiges Leben, der freundliche Gott.
-Glaubt ihm, so macht er ein Ende des Bebens.
-Jesus ist kommen, der Fürste des Lebens.
+{comment: Vers 4}
+[G]Jesus ist kommen, der Fürste des Lebens,
+[Em]sein Tod verschlinget den ewigen Tod.
+[G/D]Gibt uns, ach höret's doch [C]ja nicht vergebens,
+[G/B]ewiges Leben, der [C]freundliche Gott.
+[B/D#]Glaubt ihm, so [Em]macht er ein [D/F#]Ende des [G]Bebens.
+[C]Jesus ist [G/B]kommen, der [D]Fürste des [G]Lebens.
 
-{comment: Strophe 5}
-[G] [D] [G] [C] [G] [D] [G]
-Jesus ist kommen, der König der Ehren;
-Himmel und Erde, rühmt seine Gewalt!
-Dieser Beherrscher kann Herzen bekehren;
-öffnet ihm Tore und Türen fein bald!
-Denkt doch, er will euch die Krone gewähren.
-Jesus ist kommen, der König der Ehren.
+{comment: Vers 5}
+[G]Jesus ist kommen, der König der Ehren;
+[Em]Himmel und Erde, rühmt seine Gewalt!
+[G/D]Dieser Beherrscher kann [C]Herzen bekehren;
+[G/B]öffnet ihm Tore und [C]Türen fein bald!
+[B/D#]Denkt doch, er [Em]will euch die [D/F#]Krone ge[G]währen.
+[C]Jesus ist [G/B]kommen, der [D]König der [G]Ehren.
 
-{comment: Strophe 6}
-[G] [D] [G] [C] [G] [D] [G]
-Jesus ist kommen, ein Opfer für Sünden,
-Sünden der ganzen Welt träget dies Lamm.
-Sündern die ewge Erlösung zu finden,
-stirbt es aus Liebe am blutigen Stamm.
-Abgrund der Liebe, wer kann dich ergründen?
-Jesus ist kommen, ein Opfer für Sünden.
+{comment: Vers 6}
+[G]Jesus ist kommen, ein Opfer für Sünden,
+[Em]Sünden der ganzen Welt träget dies Lamm.
+[G/D]Sündern die ewge Er[C]lösung zu finden,
+[G/B]stirbt es aus Liebe am [C]blutigen Stamm.
+[B/D#]Abgrund der [Em]Liebe, wer [D/F#]kann dich er[G]gründen?
+[C]Jesus ist [G/B]kommen, ein [D]Opfer für [G]Sünden.
 
-{comment: Strophe 7}
-[G] [D] [G] [C] [G] [D] [G]
-Jesus ist kommen, die Quelle der Gnaden:
-komme, wen dürstet, und trinke, wer will!
-Holet für euren so giftigen Schaden
-Gnade aus dieser unendlichen Füll!
-Hier kann das Herze sich laben und baden.
-Jesus ist kommen, die Quelle der Gnaden.
+{comment: Vers 7}
+[G]Jesus ist kommen, die Quelle der Gnaden:
+[Em]komme, wen dürstet, und trinke, wer will!
+[G/D]Holet für euren so [C]giftigen Schaden
+[G/B]Gnade aus dieser un[C]endlichen Füll!
+[B/D#]Hier kann das [Em]Herze sich [D/F#]laben und [G]baden.
+[C]Jesus ist [G/B]kommen, die [D]Quelle der [G]Gnaden.
 
-{comment: Strophe 8}
-[G] [D] [G] [C] [G] [D] [G]
-Jesus ist kommen, die Ursach zum Leben.
-Hochgelobt sei der erbarmende Gott,
-der uns den Ursprung des Segens gegeben;
-dieser verschlinget Fluch, Jammer und Tod.
-Selig, die ihm sich beständig ergeben!
-Jesus ist kommen, die Ursach zum Leben.
+{comment: Vers 8}
+[G]Jesus ist kommen, die Ursach zum Leben.
+[Em]Hochgelobt sei der erbarmende Gott,
+[G/D]der uns den Ursprung des [C]Segens gegeben;
+[G/B]dieser verschlinget Fluch, [C]Jammer und Tod.
+[B/D#]Selig, die [Em]ihm sich be[D/F#]ständig er[G]geben!
+[C]Jesus ist [G/B]kommen, die [D]Ursach zum [G]Leben.
 
-{comment: Strophe 9}
-[G] [D] [G] [C] [G] [D] [G]
-Jesus ist kommen, sagt's aller Welt Enden.
-Eilet, ach eilet zum Gnadenpanier!
-Schwöret die Treue mit Herzen und Händen.
-Sprechet: wir leben und sterben mit dir.
-Amen, o Jesu, du wollst uns vollenden.
-Jesus ist kommen, sagt's aller Welt Enden.
+{comment: Vers 9}
+[G]Jesus ist kommen, sagt's aller Welt Enden.
+[Em]Eilet, ach eilet zum Gnadenpanier!
+[G/D]Schwöret die Treue mit [C]Herzen und Händen.
+[G/B]Sprechet: wir leben und [C]sterben mit dir.
+[B/D#]Amen, o [Em]Jesu, du [D/F#]wollst uns vol[G]lenden.
+[C]Jesus ist [G/B]kommen, sagt's [D]aller Welt [G]Enden.

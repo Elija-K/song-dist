@@ -1,80 +1,77 @@
-{title: Du meine Seele singe}
-{artist: Paul Gerhardt}
+{title: Du meine Seele, singe}
+{artist: Paul Gerhardt, Johann Georg Ebeling}
 {key: A}
+{tempo: 124}
+{time: 4/4}
+{meta: youtube https://music.youtube.com/watch?v=C0sSXXIxC0Y}
+{meta: spotify https://open.spotify.com/intl-de/track/3wcAJvBMXtqLpdUyzyL26v}
 
-{comment: Strophe 1}
-[A] [E] [A] [E] [A] | [D] [A] [E] [C#7] [F#m] [E] | [A] [D] [A] [E] [A]
-Du meine Seele, singe,
-wohlauf und singe schön
-dem, welchem alle Dinge
-zu Dienst und Willen stehn.
-Ich will den Herren droben
-hier preisen auf der Erd;
-ich will Ihn herzlich loben,
-solang ich leben werd.
+{comment: Vers 1}
+[A]Du meine Seele, [E]singe,
+wohl[A]auf und [E]singe [A]schön
+[A]dem, welchem alle [E]Dinge
+zu [A]Dienst und [E]Willen [A]stehn.
+[A]Ich will den [D]Herren [A]droben
+hier [Bm]preisen [C#]auf der [F#m]Erd;
+[E]ich [A]will Ihn herzlich [D]lo[A]ben,
+so[D]lang ich [E]leben [A]werd.
 
-{comment: Strophe 2}
-[A] [E] [A] [E] [A] | [D] [A] [E] [C#7] [F#m] [E] | [A] [D] [A] [E] [A]
-Wohl dem, der einzig schauet
-nach Jakobs Gott und Heil!
-Wer dem sich anvertrauet,
-der hat das beste Teil,
-das höchste Gut erlesen,
-den schönsten Schatz geliebt;
-sein Herz und ganzes Wesen
-bleibt ewig ungetrübt.
+{comment: Vers 2}
+[A]Wohl dem, der einzig [E]schauet
+nach [A]Jakobs [E]Gott und [A]Heil!
+[A]Wer dem sich anver[E]trauet,
+der [A]hat das [E]beste [A]Teil,
+[A]das höchste [D]Gut er[A]lesen,
+den [Bm]schönsten [C#]Schatz ge[F#m]liebt;
+[E]sein [A]Herz und ganzes [D]We[A]sen
+bleibt [D]ewig [E]unge[A]trübt.
 
-{comment: Strophe 3}
-[A] [E] [A] [E] [A] | [D] [A] [E] [C#7] [F#m] [E] | [A] [D] [A] [E] [A]
-Hier sind die starken Kräfte,
-die unerschöpfte Macht;
-das weisen die Geschäfte,
-die Seine Hand gemacht:
-der Himmel und die Erde
-mit ihrem ganzen Heer,
-der Fisch unzähl’ge Herde
-im großen wilden Meer.
+{comment: Vers 3}
+[A]Hier sind die starken [E]Kräfte,
+die [A]uner[E]schöpfte [A]Macht;
+[A]das weisen die Ge[E]schäfte,
+die [A]Seine [E]Hand ge[A]macht:
+[A]der Himmel [D]und die [A]Erde
+mit [Bm]ihrem [C#]ganzen [F#m]Heer,
+[E]der [A]Fisch unzähl’ge [D]Her[A]de
+im [D]grossen [E]wilden [A]Meer.
 
-{comment: Strophe 4}
-[A] [E] [A] [E] [A] | [D] [A] [E] [C#7] [F#m] [E] | [A] [D] [A] [E] [A]
-Hier sind die treuen Sinnen,
-die niemand Unrecht tun,
-all denen Gutes gönnen,
-die in der Treu beruhn.
-Gott hält sein Wort mit Freuden,
-und was Er spricht, geschicht,
-und wer Gewalt muss leiden,
-den schützt Er im Gericht.
+{comment: Vers 4}
+[A]Hier sind die treuen [E]Sinnen,
+die [A]niemand [E]Unrecht [A]tun,
+[A]all denen Gutes [E]gönnen,
+die [A]in der [E]Treu be[A]ruhn.
+[A]Gott hält sein [D]Wort mit [A]Freuden,
+und [Bm]was Er [C#]spricht, ge[F#m]schicht,
+[E]und [A]wer Gewalt muss [D]lei[A]den,
+den [D]schützt Er [E]im Ge[A]richt.
 
-{comment: Strophe 5}
-[A] [E] [A] [E] [A] | [D] [A] [E] [C#7] [F#m] [E] | [A] [D] [A] [E] [A]
-Er weiß viel tausend Weisen,
-zu retten aus dem Tod,
-ernährt und gibet Speisen
-zur Zeit der Hungersnot,
-macht schöne rote Wangen
-oft bei geringem Mahl;
-und die da sind gefangen,
-die reißt Er aus der Qual.
+{comment: Vers 5}
+[A]Er weiss viel tausend [E]Weisen,
+zu [A]retten [E]aus dem [A]Tod,
+[A]ernährt und gibet [E]Speisen
+zur [A]Zeit der [E]Hungers[A]not,
+[A]macht schöne [D]rote [A]Wangen
+oft [Bm]bei ge[C#]ringem [F#m]Mahl;
+[E]und [A]die da sind ge[D]fan[A]gen,
+die [D]reisst Er [E]aus der [A]Qual.
 
-{comment: Strophe 6}
-[A] [E] [A] [E] [A] | [D] [A] [E] [C#7] [F#m] [E] | [A] [D] [A] [E] [A]
-Er ist das Licht der Blinden,
-erleuchtet ihr Gesicht;
-und die sich schwach befinden,
-die stellt Er aufgericht‘.
-Er liebet alle Frommen,
-und die Ihm günstig seind,
-die finden, wenn sie kommen,
-an Ihm den besten Freund.
+{comment: Vers 6}
+[A]Er ist das Licht der [E]Blinden,
+er[A]leuchtet [E]ihr Ge[A]sicht;
+[A]und die sich schwach be[E]finden,
+die [A]stellt Er [E]aufge[A]richt’.
+[A]Er liebet [D]alle [A]Frommen,
+und [Bm]die Ihm [C#]günstig [F#m]seind,
+[E]die [A]finden, wenn sie [D]kom[A]men,
+an [D]Ihm den [E]besten [A]Freund.
 
-{comment: Strophe 7}
-[A] [E] [A] [E] [A] | [D] [A] [E] [C#7] [F#m] [E] | [A] [D] [A] [E] [A]
-Ach ich bin viel zu wenig,
-zu rühmen Seinen Ruhm;
-der Herr allein ist König,
-ich eine welke Blum.
-Jedoch weil ich gehöre
-gen Zion in Sein Zelt,
-ist’s billig, dass ich mehre
-Sein Lob vor aller Welt.
+{comment: Vers 7}
+[A]Ach ich bin viel zu [E]wenig,
+zu [A]rühmen [E]Seinen [A]Ruhm;
+[A]der Herr allein ist [E]König,
+ich [A]eine [E]welke [A]Blum.
+[A]Jedoch weil [D]ich ge[A]höre
+gen [Bm]Zion [C#]in Sein [F#m]Zelt,
+[E]ist’s [A]billig, dass ich [D]meh[A]re
+Sein [D]Lob vor [E]aller [A]Welt.
