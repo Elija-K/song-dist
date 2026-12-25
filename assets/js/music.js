@@ -10,6 +10,8 @@ let youtubeVideoId = null;
 let youtubeApiReady = false;
 let playerReady = false;
 let loadedVideoId = null;
+let playWhenReady = false;
+let playerFailed = false;
 
 // YouTube API laden
 window.onYouTubeIframeAPIReady = function () {
@@ -29,55 +31,28 @@ function loadYouTubeAPI() {
     )) {
         const script = document.createElement("script");
         script.src = "https://www.youtube.com/iframe_api";
+        script.onerror = () => {
+            console.error("YouTube-Player konnte nicht geladen werden.");
+            usePlayerFallback();
+        };
         document.head.appendChild(script);
     }
 }
 
-// YouTube-Link aus ChordPro auslesen
+// YouTube-Video aus den Metadaten übernehmen.
+// Gleiche Prüfung wie beim YouTube-Knopf: beide sind immer zusammen an oder aus.
 function loadYouTubeSong() {
-    const metadata = originalSong?.metadata?.metadata || {};
+    youtubeVideoId = getYouTubeVideoId(songMetadata.youtube);
+    playWhenReady = false;
+    updateSongButton(!!youtubeVideoId);
+    if (playerFailed) usePlayerFallback();
 
-    const yt_link = String(metadata.youtube || "")
-        .trim()
-        .replace(/^["']|["']$/g, "");
-
-    youtubeVideoId = null;
-
-    if (!yt_link) {
-        updateSongButton(false);
+    if (!youtubeVideoId) {
         if (playerReady) player.stopVideo();
         return;
     }
 
-    try {
-        const url = new URL(yt_link);
-
-        const allowedHosts = [
-            "youtube.com",
-            "www.youtube.com",
-            "music.youtube.com",
-            "youtu.be"
-        ];
-
-        if (!allowedHosts.includes(url.hostname)) {
-            throw new Error("Unbekannte YouTube-Domain");
-        }
-
-        youtubeVideoId = url.hostname === "youtu.be"
-            ? url.pathname.slice(1)
-            : url.searchParams.get("v");
-
-        if (!youtubeVideoId) {
-            throw new Error("Keine Video-ID gefunden");
-        }
-
-        updateSongButton(true);
-        initYouTubePlayer();
-
-    } catch (error) {
-        console.error("Ungültiger YouTube-Link:", error);
-        updateSongButton(false);
-    }
+    initYouTubePlayer();
 }
 
 // Player erstellen oder Video wechseln
@@ -126,12 +101,33 @@ function onPlayerReady(event) {
     if (youtubeVideoId) {
         event.target.cueVideoById(youtubeVideoId);
         loadedVideoId = youtubeVideoId;
+
+        if (playWhenReady) {
+            playWhenReady = false;
+            event.target.playVideo();
+        }
     }
 }
 
 // Song abspielen / pausieren
 function PlaySong() {
-    if (!player || !playerReady || !youtubeVideoId) return;
+    if (!youtubeVideoId) return;
+
+    // Kein eingebetteter Player möglich: direkt auf YouTube öffnen
+    if (playerFailed) {
+        window.open(
+            `https://www.youtube.com/watch?v=${youtubeVideoId}`,
+            "_blank",
+            "noopener,noreferrer"
+        );
+        return;
+    }
+
+    // Player lädt noch: Klick merken und danach abspielen
+    if (!player || !playerReady) {
+        playWhenReady = true;
+        return;
+    }
 
     const state = player.getPlayerState();
 
@@ -167,7 +163,16 @@ function onPlayerStateChange(event) {
 // Fehlerbehandlung
 function onPlayerError(event) {
     console.error("YouTube Player Fehler:", event.data);
-    updateSongButton(false);
+    usePlayerFallback();
+}
+
+// Player gesperrt oder Einbetten nicht erlaubt: Knopf öffnet YouTube
+function usePlayerFallback() {
+    playerFailed = true;
+    playWhenReady = false;
+
+    const button = document.getElementById("play-song");
+    if (button && youtubeVideoId) button.innerText = "Lied auf YouTube abspielen";
 }
 
 
@@ -179,9 +184,11 @@ let audioContext = null;
 let metronomeTimer = null;
 let metronomeRunning = false;
 
-let metronomeBpm = 120;
-let beatsPerBar = 4;
-let beatUnit = 4;
+// Nur mit gültigem Tempo UND Takt aus der ChordPro-Datei verfügbar
+let metronomeAvailable = false;
+let metronomeBpm = 0;
+let beatsPerBar = 0;
+let beatUnit = 0;
 
 let currentBeat = 0;
 let nextBeatTime = 0;
@@ -190,26 +197,38 @@ let nextBeatTime = 0;
 function loadMetronome() {
     stopMetronome();
 
-    const metadata = originalSong?.metadata?.metadata || {};
+    const bpm = Number(songMetadata.tempo);
+    const time = /^(\d{1,2})\s*\/\s*(1|2|4|8|16)$/.exec(songMetadata.time || "");
 
-    metronomeBpm = Number(metadata.tempo) || 120;
+    metronomeAvailable = bpm > 0 && bpm <= 400 && !!time && Number(time[1]) > 0;
 
-    const time = metadata.time || "4/4";
-    const [beats, unit] = time.split("/").map(Number);
+    if (metronomeAvailable) {
+        metronomeBpm = bpm;
+        beatsPerBar = Number(time[1]);
+        beatUnit = Number(time[2]);
+    }
 
-    beatsPerBar = beats > 0 ? beats : 4;
-    beatUnit = unit > 0 ? unit : 4;
-
-    console.log("Metronom geladen:", {
-        bpm: metronomeBpm,
-        time: time
-    });
+    updateMetronomeButton();
 
     // Optionale Anzeige
     const info = document.getElementById("metronome-info");
 
     if (info) {
-        info.innerText = `${metronomeBpm} BPM | ${time}`;
+        info.innerText = metronomeAvailable
+            ? `${metronomeBpm} BPM | ${beatsPerBar}/${beatUnit}`
+            : "";
+    }
+}
+
+// Metronom-Knopf nur freigeben, wenn Tempo und Takt vorhanden sind
+function updateMetronomeButton() {
+    setButtonEnabled("play-metronom", metronomeAvailable);
+
+    const button = document.getElementById("play-metronom");
+    if (button) {
+        button.title = metronomeAvailable
+            ? `${metronomeBpm} BPM, ${beatsPerBar}/${beatUnit}`
+            : "Tempo oder Takt fehlt bei diesem Lied";
     }
 }
 
@@ -263,7 +282,7 @@ function metronomeScheduler() {
 
 // Metronom starten
 async function startMetronome() {
-    if (metronomeRunning) return;
+    if (metronomeRunning || !metronomeAvailable) return;
 
     const AudioContextClass =
         window.AudioContext || window.webkitAudioContext;
@@ -344,31 +363,19 @@ function toggleMetronome() {
 
 // Aufrufen, nachdem originalSong geladen wurde
 function loadMusic() {
-    loadYouTubeSong();
-    loadMetronome();
+    runSeparately("Lied abspielen", loadYouTubeSong);
+    runSeparately("Metronom", loadMetronome);
 }
 
 // Buttons verbinden
 function initMusic() {
-    const songButton = document.getElementById("play-song");
-    const metronomeButton = document.getElementById("play-metronom");
+    document.getElementById("play-song")
+        ?.addEventListener("click", PlaySong);
+    document.getElementById("play-metronom")
+        ?.addEventListener("click", toggleMetronome);
 
-    if (songButton) {
-        const songButtonClone = songButton.cloneNode(true);
-        songButtonClone.removeAttribute("onclick");
-        songButton.replaceWith(songButtonClone);
-        const newSongButton = document.getElementById("play-song");
-        newSongButton.addEventListener("click", PlaySong);
-        updateSongButton(false);
-    }
-
-    if (metronomeButton) {
-        metronomeButton.replaceWith(metronomeButton.cloneNode(true));
-        const newMetronomeButton = document.getElementById("play-metronom");
-        newMetronomeButton.addEventListener("click", toggleMetronome);
-        newMetronomeButton.disabled = true;
-        newMetronomeButton.classList.add("disabled");
-    }
+    updateSongButton(!!youtubeVideoId);
+    updateMetronomeButton();
 
     loadYouTubeAPI();
 }

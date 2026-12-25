@@ -8,23 +8,52 @@ let chordsHidden = false;
 const MIN_TRANSPOSE_STEPS = -11;
 const MAX_TRANSPOSE_STEPS = 11;
 
+// Metadaten direkt aus dem ChordPro-Text, unabhängig vom Parser.
+// Versteht {tempo: 80}, {meta: youtube https://...} und {youtube: https://...}
+let songMetadata = {};
+
+function readSongMetadata(chordPro) {
+    const metadata = {};
+    const directive = /^[ \t]*\{[ \t]*(?:meta[ \t]*:[ \t]*)?([a-z_]+)[ \t]*[: \t][ \t]*([^}\r\n]*)\}/gim;
+
+    for (const [, name, rawValue] of String(chordPro || "").matchAll(directive)) {
+        const key = name.toLowerCase();
+        const value = rawValue.trim().replace(/^["']|["']$/g, "").trim();
+
+        // Bei doppelten Angaben zählt die erste
+        if (value && !(key in metadata)) metadata[key] = value;
+    }
+
+    return metadata;
+}
+
+// Einen einzelnen Knopf sperren oder freigeben
+function setButtonEnabled(id, enabled) {
+    const button = document.getElementById(id);
+    if (!button) return;
+
+    button.disabled = !enabled;
+    button.classList.toggle("disabled", !enabled);
+}
+
+// Ein Fehler in einer Funktion darf die anderen nicht mitreissen
+function runSeparately(name, action) {
+    try {
+        action();
+    } catch (error) {
+        console.error(`${name} ist fehlgeschlagen:`, error);
+    }
+}
+
 function setSongControlsEnabled(enabled) {
     [
         "switch-chords",
         "pdf-export",
-        "chordpro-export",
         "lower",
         "higher",
         "add-favorite",
-        "remove-favorite",
-        "play-metronom"
-    ].forEach(id => {
-        const element = document.getElementById(id);
-        if (element) {
-            element.disabled = !enabled;
-            element.classList.toggle("disabled", !enabled);
-        }
-    });
+        "remove-favorite"
+    ].forEach(id => setButtonEnabled(id, enabled));
 
     updatePlaylistControls();
 }
@@ -59,6 +88,7 @@ function loadPlaylistAsset() {
 async function loadSong() {
     const songElement = document.getElementById("song");
     setSongControlsEnabled(false);
+    setButtonEnabled("chordpro-export", false);
 
     try {
         if (window.location.protocol === "file:") {
@@ -66,8 +96,6 @@ async function loadSong() {
                 "song.html muss über einen Webserver geöffnet werden, nicht über file://."
             );
         }
-
-        await loadChordPro();
 
         const params = new URLSearchParams(window.location.search);
         // Support both parameter names used by the song links.
@@ -86,20 +114,27 @@ async function loadSong() {
             throw new Error(`HTTP ${response.status}`);
         }
 
-        const chordPro = await response.text();
-        const parser = new ChordSheetJS.ChordProParser();
+        // Ab hier ist die Datei da: Speichern, Links, Wiedergabe und Metronom
+        // funktionieren auch dann, wenn das Lied nicht dargestellt werden kann.
+        originalChordPro = await response.text();
+        songMetadata = readSongMetadata(originalChordPro);
 
-        originalSong = parser.parse(chordPro);
-        originalChordPro = chordPro;
+        setButtonEnabled("chordpro-export", true);
+        runSeparately("YouTube/Spotify-Links", setShortlinks);
+
+        // Music playback is optional and may not be present on every page.
+        if (typeof loadMusic === "function") {
+            runSeparately("Musik", loadMusic);
+        }
+
+        await loadChordPro();
+
+        const parser = new ChordSheetJS.ChordProParser();
+        originalSong = parser.parse(originalChordPro);
         transposeSteps = 0;
 
         renderSong();
         setSongControlsEnabled(true);
-        setShortlinks();
-        // Music playback is optional and may not be present on every page.
-        if (typeof loadMusic === "function") {
-            loadMusic();
-        }
 
         const title = songElement.querySelector(".title");
         if (title) {
@@ -193,58 +228,55 @@ function switchChords() {
 
 // Set Links for YT/Spotify
 
+// Gibt den Link nur zurück, wenn er wirklich zu einer der Domains gehört
+function getValidLink(link, allowedHosts) {
+    try {
+        const url = new URL(link);
+        return url.protocol === "https:" && allowedHosts.includes(url.hostname)
+            ? url
+            : null;
+    } catch {
+        return null;
+    }
+}
+
+// Video-ID aus einem YouTube-Link, sonst null
+function getYouTubeVideoId(link) {
+    const url = getValidLink(link, [
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "music.youtube.com",
+        "youtu.be"
+    ]);
+    if (!url) return null;
+
+    const id = url.hostname === "youtu.be"
+        ? url.pathname.split("/")[1]
+        : url.searchParams.get("v");
+
+    return /^[\w-]{11}$/.test(id || "") ? id : null;
+}
+
 function setShortlinks() {
-    const metadata = originalSong?.metadata?.metadata || {};
+    const { youtube, spotify } = songMetadata;
 
-    const yt_link = (metadata.youtube || "").replace(/^"|"$/g, "");
-    const spotify_link = (metadata.spotify || "").replace(/^"|"$/g, "");
-
-    checkShortlinks(yt_link, spotify_link);
+    setShortlink("youtube", getYouTubeVideoId(youtube) ? youtube : null);
+    setShortlink(
+        "spotify",
+        getValidLink(spotify, ["open.spotify.com", "spotify.link"]) ? spotify : null
+    );
 }
 
-// Hide Shortlinks when not existing
-function checkShortlinks(youtube, spotify) {
-    const youtubeButton = document.getElementById("youtube");
-    const spotifyButton = document.getElementById("spotify");
+// Jeder Knopf für sich: ohne gültigen Link gesperrt
+function setShortlink(id, link) {
+    const button = document.getElementById(id);
+    if (!button) return;
 
-    if (youtubeButton) {
-        if (youtube === "") {
-            youtubeButton.disabled = true;
-            youtubeButton.classList.add("disabled");
-            youtubeButton.removeAttribute("href");
-            youtubeButton.onclick = null;
-        } else {
-            if (youtubeButton.tagName.toLowerCase() === "a") {
-                youtubeButton.href = youtube;
-            } else {
-                youtubeButton.onclick = () => window.open(youtube, "_blank", "noopener,noreferrer");
-            }
-            youtubeButton.disabled = false;
-            youtubeButton.classList.remove("disabled");
-        }
-    }
-
-    if (spotifyButton) {
-        if (spotify === "") {
-            spotifyButton.disabled = true;
-            spotifyButton.classList.add("disabled");
-            spotifyButton.removeAttribute("href");
-            spotifyButton.onclick = null;
-        } else {
-            if (spotifyButton.tagName.toLowerCase() === "a") {
-                spotifyButton.href = spotify;
-            } else {
-                spotifyButton.onclick = () => window.open(spotify, "_blank", "noopener,noreferrer");
-            }
-            spotifyButton.disabled = false;
-            spotifyButton.classList.remove("disabled");
-        }
-    }
-}
-
-// Play Song (needs YouTube)
-function playSong() {
-    alert("Diese Funktion ist noch nicht verfügbar.");
+    button.onclick = link
+        ? () => window.open(link, "_blank", "noopener,noreferrer")
+        : null;
+    setButtonEnabled(id, !!link);
 }
 
 // Download the original ChordPro source
@@ -267,7 +299,8 @@ function downloadChordPro() {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    // Erst später freigeben, sonst brechen manche Browser den Download ab
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 // PDF Export
@@ -743,8 +776,7 @@ function removePlaylist() {
 function init() {
     setSongControlsEnabled(false);
     setShortlinks();
-    putinPlaylist();
-    checkShortlinks("", "");
+    runSeparately("Wiedergabelisten", putinPlaylist);
     loadSong();
 }
 
