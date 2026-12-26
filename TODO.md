@@ -5,6 +5,8 @@
 ### P1 – Hohe Priorität: UX, Responsiveness & Stabilität
 - [ ] Favoriten und Playlists ein- und ausklappbar machen.
 - [ ] Fehlerseiten für nicht vorhandene Songs erstellen.
+- [ ] Response wenn zu Favoriten hinzugefügt.
+- [ ] Wiedergabeliste auch im Lied erstellbar machen.
 
 ### P2 – Mittlere Priorität: Kern-Features & Songdaten
 #### Song-Funktionen
