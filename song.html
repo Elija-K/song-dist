@@ -12,17 +12,17 @@
     <div id="navbar"></div>
     <div id="song-settings">
         <div id="shortlinks" class="div-song-settings">
-            <button class="shortlinks song-settings" id="youtube">YouTube</button>
-            <button class="shortlinks song-settings" id="spotify">Spotify</button>
+            <button class="shortlinks song-settings" id="youtube" autocomplete="off" disabled>YouTube</button>
+            <button class="shortlinks song-settings" id="spotify" autocomplete="off" disabled>Spotify</button>
         </div>
         <div id="music" class="div-song-settings">
-            <button class="music song-settings" id="play-song" onclick="PlaySong()">Lied abspielen</button>
-            <button class="music song-settings" id="play-metronom">Metronom starten</button>
+            <button class="music song-settings" id="play-song" autocomplete="off" disabled>Lied abspielen</button>
+            <button class="music song-settings" id="play-metronom" autocomplete="off" disabled>Metronom starten</button>
         </div>
         <div id="song-specific" class="div-song-settings">
             <button class="song-specific song-settings" id="switch-chords" onclick="switchChords()" disabled>Akkorde ausblenden</button>
             <button class="song-specific song-settings" id="pdf-export" onclick="PDFexport()" disabled>Als PDF speichern</button>
-            <button class="song-specific song-settings" id="chordpro-export" onclick="downloadChordPro()" disabled>Als ChordPro speichern</button>
+            <button class="song-specific song-settings" id="chordpro-export" autocomplete="off" onclick="downloadChordPro()" disabled>Als ChordPro speichern</button>
         </div>
         <div id="transpose" class="div-song-settings">
             <button class="transpose song-settings" id="lower" onclick="transpose('l')" disabled>-</button>
