@@ -1,0 +1,59 @@
+#center-song {
+    display: flex;
+    justify-content: center;
+    margin: 30px 0;
+}
+
+.comment {
+    color: var(--comment-color);
+    font-style: italic;
+    font-size: 20px;
+    padding-top: 30px;
+    padding-bottom: 10px;
+}
+
+.chord {
+    color: var(--text-color);
+    font-weight: bold;
+    font-size: 16px;
+}
+
+#song-settings {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.div-song-settings {
+    margin: 5px;
+    padding: 10px;
+    background-color: var(--surface-color);
+    border-radius: 10px;
+}
+
+#player {
+    height: 0;
+    width: 0;
+    display: flex;
+}
+
+@media (max-width: 700px) {
+    #song-settings {
+        flex-wrap: wrap;
+        padding: 10px;
+    }
+
+    .div-song-settings {
+        max-width: 100%;
+        margin: 3px;
+        padding: 8px;
+    }
+
+    #center-song {
+        max-width: 100%;
+        overflow-x: auto;
+        padding: 0 1rem;
+    }
+}

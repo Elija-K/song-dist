@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JustSongs</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/search.css">
+</head>
+<body>
+    <div id="navbar"></div>
+    <h1>Die grosse Suche</h1>
+    <div id="suche">
+        <p id="search-p">Suche hier: <input type="search" name="q" placeholder="Lied suchen" oninput="newsearch()" onchange="newsearch()"></p>
+        <div id="favoriten">
+            <h2 id="favorites-counter">Deine Favoriten - 0</h2>
+            <div id="favoriten-list">
+                <p>Keine Favoriten</p>
+            </div>
+        </div>
+        <div id="playlists">
+            <h2 id="playlist-counter">Deine Wiedergabelisten - 0</h2>
+            <button type="button" id="create-playlist" onclick="createPlaylistWithName()">Wiedergabeliste erstellen</button>
+            <div id="playlist-list">
+                <p>Keine Wiedergabelisten gefunden</p>
+                <div class="playlist-actions">
+                    <button type="button" id="delete-playlist" onclick="deletePlaylist()">Wiedergabeliste löschen</button>
+                    <button type="button" id="share-playlist" onclick="sharePlaylist()">Wiedergabeliste teilen</button>
+                </div>
+                <div id="playlist-setting"></div>
+            </div>
+        </div>
+        <div id="search-result">
+            <h2 id="search-counter">Deine Suche - 0</h2>
+            <div id="search-list">
+                <p>Bei der Suche ist ein Problem aufgetreten.</p>
+            </div>
+        </div>
+    </div>
+    <div id="footer"></div>
+</body>
+</html>
+<script>
+</script>
+<script src="/assets/js/main.js"></script>
+<script src="/assets/js/playlist.js"></script>
+<script src="/assets/js/favorites.js"></script>
+<script src="/assets/js/search.js"></script>
