@@ -516,6 +516,25 @@ if (document.readyState === 'loading') {
     initializeSongLists();
 }
 
+function visibilityPlaylist() {
+    if (document.getElementById("visibility-playlist").innerText == "Wiedergabeliste einklappen") {
+        document.getElementById("playlist-list").style.display = "none"
+        document.getElementById("visibility-playlist").innerText = "Wiedergabeliste anzeigen"
+    } else {
+        document.getElementById("playlist-list").style.display = ""
+        document.getElementById("visibility-playlist").innerHTML = "Wiedergabeliste einklappen"
+    }
+}
+
+function visibilityFavorite() {
+    if (document.getElementById("visibility-favorite").innerText == "Favoriten einklappen") {
+        document.getElementById("favoriten-list").style.display = "none"
+        document.getElementById("visibility-favorite").innerText = "Favoriten anzeigen"
+    } else {
+        document.getElementById("favoriten-list").style.display = ""
+        document.getElementById("visibility-favorite").innerHTML = "Favoriten einklappen"
+    }
+}
 
 // ================= STORAGE EVENTS =================
 

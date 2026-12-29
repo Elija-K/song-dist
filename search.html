@@ -14,6 +14,7 @@
         <p id="search-p">Suche hier: <input type="search" name="q" placeholder="Lied suchen" oninput="newsearch()" onchange="newsearch()"></p>
         <div id="favoriten">
             <h2 id="favorites-counter">Deine Favoriten - 0</h2>
+            <button type="button" id="visibility-favorite" onclick="visibilityFavorite()">Favoriten einklappen</button>
             <div id="favoriten-list">
                 <p>Keine Favoriten</p>
             </div>
@@ -21,6 +22,7 @@
         <div id="playlists">
             <h2 id="playlist-counter">Deine Wiedergabelisten - 0</h2>
             <button type="button" id="create-playlist" onclick="createPlaylistWithName()">Wiedergabeliste erstellen</button>
+            <button type="button" id="visibility-playlist" onclick="visibilityPlaylist()">Wiedergabeliste einklappen</button>
             <div id="playlist-list">
                 <p>Keine Wiedergabelisten gefunden</p>
                 <div class="playlist-actions">

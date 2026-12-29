@@ -41,6 +41,7 @@ function addFavorites() {
     });
 
     localStorage.setItem("fav", JSON.stringify(fav));
+    alert("Favorit hinzugefügt.")
 }
 
 function removeFavorites() {
@@ -63,6 +64,7 @@ function removeFavorites() {
     );
 
     localStorage.setItem("fav", JSON.stringify(favorites));
+    alert("Favorit entfernt.")
 }
 
 function clearFavorites() {
