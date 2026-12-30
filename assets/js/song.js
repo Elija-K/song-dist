@@ -5,8 +5,15 @@ let originalSong = null;
 let originalChordPro = null;
 let transposeSteps = 0;
 let chordsHidden = false;
+let autoScrollAnimationFrame = null;
+let autoScrollLastFrameTime = null;
+let autoScrollPixelsPerSecond = 0;
+let autoScrollRunning = false;
+let currentPresentationSlide = 0;
 const MIN_TRANSPOSE_STEPS = -11;
 const MAX_TRANSPOSE_STEPS = 11;
+// ChordPro does not specify bars per lyric line; two bars is a closer estimate.
+const MEASURES_PER_SONG_LINE = 2;
 
 // Metadaten direkt aus dem ChordPro-Text, unabhängig vom Parser.
 // Versteht {tempo: 80}, {meta: youtube https://...} und {youtube: https://...}
@@ -51,9 +58,18 @@ function setSongControlsEnabled(enabled) {
         "pdf-export",
         "lower",
         "higher",
+        "reset",
         "add-favorite",
-        "remove-favorite"
+        "remove-favorite",
+        "presentation-toggle"
     ].forEach(id => setButtonEnabled(id, enabled));
+
+    setButtonEnabled(
+        "play-autoscroll",
+        enabled &&
+            typeof metronomeAvailable !== "undefined" &&
+            metronomeAvailable
+    );
 
     updatePlaylistControls();
 }
@@ -190,6 +206,8 @@ function transpose(type) {
     } else if (type === "h") {
         // Higher by one semitone
         transposeSteps = Math.min(MAX_TRANSPOSE_STEPS, transposeSteps + 1);
+    } else if (type === "r") {
+        transposeSteps = 0;
     } else {
         return;
     }
@@ -772,9 +790,255 @@ function removePlaylist() {
     removefromPlaylist(song_url, playlist_name);
 }
 
+function autoScroll() {
+    if (autoScrollRunning) {
+        stopAutoScroll();
+        return;
+    }
+
+    if (
+        typeof metronomeAvailable === "undefined" ||
+        !metronomeAvailable ||
+        !metronomeBpm ||
+        !beatsPerBar ||
+        !beatUnit
+    ) {
+        console.error("Auto-Scrollen benötigt gültiges Tempo und Taktmaß.");
+        return;
+    }
+
+    const songLines = Array.from(
+        document.querySelectorAll("#song .row")
+    );
+    const lineHeights = songLines
+        .map(line => line.getBoundingClientRect().height)
+        .filter(height => height > 0);
+
+    if (!lineHeights.length) {
+        console.error("Auto-Scrollen: keine Songzeilen gefunden.");
+        return;
+    }
+
+    const heightSongLinePx =
+        lineHeights.reduce((total, height) => total + height, 0) /
+        lineHeights.length;
+    const beatsPerSecond = (metronomeBpm * 4) / (60 * beatUnit);
+    const secondsPerSongLine =
+        (beatsPerBar * MEASURES_PER_SONG_LINE) / beatsPerSecond;
+
+    autoScrollPixelsPerSecond = heightSongLinePx / secondsPerSongLine;
+    autoScrollRunning = true;
+    autoScrollLastFrameTime = null;
+
+    const button = document.getElementById("play-autoscroll");
+    if (button) button.innerText = "Auto-Scrollen stoppen";
+
+    autoScrollAnimationFrame = requestAnimationFrame(autoScrollFrame);
+}
+
+function autoScrollFrame(timestamp) {
+    if (!autoScrollRunning) return;
+
+    if (autoScrollLastFrameTime === null) {
+        autoScrollLastFrameTime = timestamp;
+    }
+
+    const elapsedSeconds = Math.min(
+        (timestamp - autoScrollLastFrameTime) / 1000,
+        0.1
+    );
+    autoScrollLastFrameTime = timestamp;
+    window.scrollBy(0, autoScrollPixelsPerSecond * elapsedSeconds);
+
+    const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+    if (window.scrollY >= maxScroll) {
+        stopAutoScroll();
+        return;
+    }
+
+    autoScrollAnimationFrame = requestAnimationFrame(autoScrollFrame);
+}
+
+function stopAutoScroll() {
+    autoScrollRunning = false;
+    autoScrollLastFrameTime = null;
+
+    if (autoScrollAnimationFrame !== null) {
+        cancelAnimationFrame(autoScrollAnimationFrame);
+        autoScrollAnimationFrame = null;
+    }
+
+    const button = document.getElementById("play-autoscroll");
+    if (button) button.innerText = "Auto-Scrollen starten";
+}
+
+function setPresentationMode(enabled) {
+    document.body.classList.toggle("presentation-mode", enabled);
+
+    const button = document.getElementById("presentation-toggle");
+    if (button) {
+        button.textContent = enabled
+            ? "Präsentation beenden"
+            : "Präsentationsmodus";
+        button.setAttribute("aria-pressed", String(enabled));
+    }
+}
+
+async function togglePresentationMode() {
+    const entering = !document.body.classList.contains("presentation-mode");
+
+    if (entering) {
+        if (!getPresentationSlides().length) {
+            console.error("Präsentationsmodus: keine Songabschnitte gefunden.");
+            return;
+        }
+
+        if (autoScrollRunning) stopAutoScroll();
+        currentPresentationSlide = 0;
+        updatePresentationSlide();
+    }
+
+    setPresentationMode(entering);
+
+    if (entering && typeof document.documentElement.requestFullscreen === "function") {
+        try {
+            await document.documentElement.requestFullscreen();
+        } catch (error) {
+            console.warn("Vollbildmodus nicht verfügbar:", error);
+        }
+    } else if (!entering && document.fullscreenElement) {
+        try {
+            await document.exitFullscreen();
+        } catch (error) {
+            console.error("Vollbildmodus konnte nicht beendet werden:", error);
+        }
+    }
+}
+
+function getPresentationSlides() {
+    return Array.from(document.querySelectorAll("#song .paragraph"))
+        .filter(slide => slide.textContent.trim());
+}
+
+function updatePresentationSlide() {
+    const slides = getPresentationSlides();
+    if (!slides.length) return;
+
+    currentPresentationSlide = Math.max(
+        0,
+        Math.min(currentPresentationSlide, slides.length - 1)
+    );
+
+    slides.forEach((slide, index) => {
+        slide.classList.toggle(
+            "presentation-slide-active",
+            index === currentPresentationSlide
+        );
+    });
+
+    const title =
+        slides[currentPresentationSlide]
+            .querySelector(".comment")
+            ?.textContent?.trim() ||
+        `Abschnitt ${currentPresentationSlide + 1}`;
+    const counter = document.getElementById("presentation-slide-counter");
+    if (counter) {
+        counter.textContent =
+            `${title} — ${currentPresentationSlide + 1} / ${slides.length}`;
+    }
+
+    const previousButton = document.getElementById("previous-slide");
+    const nextButton = document.getElementById("next-slide");
+    if (previousButton) previousButton.disabled = currentPresentationSlide === 0;
+    if (nextButton) nextButton.disabled = currentPresentationSlide === slides.length - 1;
+}
+
+function changePresentationSlide(offset) {
+    currentPresentationSlide += offset;
+    updatePresentationSlide();
+    document.getElementById("center-song")?.scrollTo(0, 0);
+}
+
+function syncPresentationMode() {
+    if (
+        !document.fullscreenElement &&
+        document.body.classList.contains("presentation-mode")
+    ) {
+        setPresentationMode(false);
+    }
+}
+
+function exitPresentationOnEscape(event) {
+    if (!document.body.classList.contains("presentation-mode")) return;
+
+    if (event.key === "Escape" && !document.fullscreenElement) {
+        setPresentationMode(false);
+    } else if (event.key === "ArrowRight" || event.key === "PageDown") {
+        event.preventDefault();
+        changePresentationSlide(1);
+    } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+        event.preventDefault();
+        changePresentationSlide(-1);
+    } else if (event.key === "Home") {
+        event.preventDefault();
+        currentPresentationSlide = 0;
+        updatePresentationSlide();
+    } else if (event.key === "End") {
+        event.preventDefault();
+        currentPresentationSlide = getPresentationSlides().length - 1;
+        updatePresentationSlide();
+    }
+}
+
+async function shareSong() {
+    const songTitle =
+        document.querySelector("#song .title")?.textContent?.trim() ||
+        document.title;
+    const shareData = {
+        title: songTitle,
+        text: `JustSongs: ${songTitle}`,
+        url: window.location.href
+    };
+
+    try {
+        if (typeof navigator.share === "function") {
+            await navigator.share(shareData);
+            return;
+        }
+
+        if (typeof navigator.clipboard?.writeText !== "function") {
+            throw new Error("Teilen und Kopieren werden nicht unterstützt.");
+        }
+
+        await navigator.clipboard.writeText(shareData.url);
+        alert("Link zum Lied wurde kopiert.");
+    } catch (error) {
+        if (error?.name === "AbortError") return;
+
+        console.error("Lied konnte nicht geteilt werden:", error);
+        alert(
+            `Lied konnte nicht geteilt werden: ${
+                error instanceof Error ? error.message : String(error)
+            }`
+        );
+    }
+}
+
 // Initialize
 function init() {
     setSongControlsEnabled(false);
+    document.getElementById("play-autoscroll")
+        ?.addEventListener("click", autoScroll);
+    document.getElementById("presentation-toggle")
+        ?.addEventListener("click", togglePresentationMode);
+    document.getElementById("previous-slide")
+        ?.addEventListener("click", () => changePresentationSlide(-1));
+    document.getElementById("next-slide")
+        ?.addEventListener("click", () => changePresentationSlide(1));
+    document.addEventListener("fullscreenchange", syncPresentationMode);
+    document.addEventListener("keydown", exitPresentationOnEscape);
     setShortlinks();
     runSeparately("Wiedergabelisten", putinPlaylist);
     loadSong();

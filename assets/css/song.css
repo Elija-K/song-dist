@@ -21,22 +21,142 @@
 #song-settings {
     display: flex;
     flex-direction: row;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
     padding: 20px;
 }
 
 .div-song-settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    justify-content: center;
     margin: 5px;
     padding: 10px;
     background-color: var(--surface-color);
     border-radius: 10px;
+    width: max-content;
+}
+
+#informations {
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+#informations p {
+    margin: 0;
+    white-space: nowrap;
 }
 
 #player {
     height: 0;
     width: 0;
     display: flex;
+}
+
+body.presentation-mode {
+    padding: 0;
+}
+
+body.presentation-mode #navbar,
+body.presentation-mode #footer {
+    display: none;
+}
+
+body.presentation-mode #song-settings {
+    position: fixed;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2001;
+    display: block;
+    padding: 0;
+}
+
+body.presentation-mode #song-settings > .div-song-settings:not(#presentation-controls) {
+    display: none;
+}
+
+body.presentation-mode #presentation-controls {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+}
+
+body.presentation-mode #center-song {
+    width: 100%;
+    height: 100vh;
+    margin: 0;
+    padding: 3rem 1.5rem 5rem;
+    overflow: auto;
+}
+
+body.presentation-mode #song {
+    width: max-content;
+    max-width: 100%;
+    min-height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.4rem, 3vw, 2.4rem);
+}
+
+body.presentation-mode #song .paragraph {
+    display: none;
+    max-width: 100%;
+    margin-bottom: 0;
+}
+
+body.presentation-mode #song .paragraph.presentation-slide-active {
+    display: block;
+}
+
+body.presentation-mode #song tr:has(.chord) {
+    display: none;
+}
+
+body.presentation-mode #song .title {
+    font-size: clamp(2.2rem, 4.5vw, 4rem);
+}
+
+body.presentation-mode #song .subtitle {
+    font-size: clamp(1.6rem, 3.5vw, 2.8rem);
+}
+
+body.presentation-mode #song .paragraph {
+    margin-bottom: 1.5em;
+}
+
+body.presentation-mode #song .chord {
+    font-size: 0.85em;
+}
+
+body.presentation-mode .comment {
+    font-size: clamp(1.2rem, 2.5vw, 2rem);
+}
+
+#presentation-navigation {
+    display: none;
+}
+
+body.presentation-mode #presentation-navigation {
+    position: fixed;
+    right: 0;
+    bottom: 1rem;
+    left: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+body.presentation-mode #presentation-slide-counter {
+    min-width: 12rem;
+    font-size: 1.1rem;
 }
 
 @media (max-width: 700px) {

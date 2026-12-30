@@ -207,6 +207,9 @@ function loadMetronome() {
         beatsPerBar = Number(time[1]);
         beatUnit = Number(time[2]);
     }
+    const tact = beatsPerBar + "/" + beatUnit;
+    document.getElementById("bpm").innerText = bpm
+    document.getElementById("tact").innerText = tact
 
     updateMetronomeButton();
 

@@ -18,16 +18,23 @@
         <div id="music" class="div-song-settings">
             <button class="music song-settings" id="play-song" autocomplete="off" disabled>Lied abspielen</button>
             <button class="music song-settings" id="play-metronom" autocomplete="off" disabled>Metronom starten</button>
+            <button class="music song-settings" id="play-autoscroll" autocomplete="off" disabled>Auto-Scrollen starten</button>
+        </div>
+        <div id="informations" class="div-song-settings">
+            <p>BPM = <b id="bpm">??</b></p>
+            <p>Takt = <b id="tact">??</b></p>
         </div>
         <div id="song-specific" class="div-song-settings">
             <button class="song-specific song-settings" id="switch-chords" onclick="switchChords()" disabled>Akkorde ausblenden</button>
             <button class="song-specific song-settings" id="pdf-export" onclick="PDFexport()" disabled>Als PDF speichern</button>
             <button class="song-specific song-settings" id="chordpro-export" autocomplete="off" onclick="downloadChordPro()" disabled>Als ChordPro speichern</button>
+            <button class="song-specific song-settings" id="share-song" autocomplete="off" onclick="shareSong()">Lied teilen</button>
         </div>
         <div id="transpose" class="div-song-settings">
             <button class="transpose song-settings" id="lower" onclick="transpose('l')" disabled>-</button>
             <b class="transpose song-settings" id="transpose-num">0</b>
             <button class="transpose song-settings" id="higher" onclick="transpose('h')" disabled>+</button>
+            <button class="transpose song-settings" id="reset" onclick="transpose('r')" disabled>Zurücksetzen</button>
         </div>
         <div id="favorite" class="div-song-settings">
             <button class="favorite song-settings" id="add-favorite" onclick="addFavorites()" disabled>Zu Favoriten hinzufügen</button>
@@ -41,10 +48,17 @@
                 <option value="none">Keine Wiedergabelisten vorhanden</option>
             </select>
         </div>
-
+        <div id="presentation-controls" class="div-song-settings">
+            <button type="button" id="presentation-toggle" aria-pressed="false" disabled>Präsentationsmodus</button>
+        </div>
     </div>
     <div id="center-song">
         <div id="song"></div>
+    </div>
+    <div id="presentation-navigation" aria-label="Foliennavigation">
+        <button type="button" id="previous-slide">← Zurück</button>
+        <span id="presentation-slide-counter" aria-live="polite"></span>
+        <button type="button" id="next-slide">Weiter →</button>
     </div>
     <div id="footer"></div>
 </body>

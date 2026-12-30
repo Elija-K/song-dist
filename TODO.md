@@ -6,13 +6,12 @@
 
 ### P2 – Mittlere Priorität: Kern-Features & Songdaten
 #### Song-Funktionen
-- [ ] Transposition mit einem Klick zurücksetzen können.
-- [ ] Transposition pro Song speichern.
-- [ ] BPM und Taktart beim Metronom anzeigen.
-- [ ] Automatisches Scrollen hinzufügen.
-- [ ] Präsentationsmodus hinzufügen.
-- [ ] Song-Link direkt teilen können.
-- [ ] PDF-Export mit und ohne Akkorde testen.
+- [X] Transposition mit einem Klick zurücksetzen können.
+- [X] BPM und Taktart beim Metronom anzeigen.
+- [X] Automatisches Scrollen hinzufügen.
+- [X] Präsentationsmodus hinzufügen.
+- [X] Song-Link direkt teilen können.
+- [X] PDF-Export mit und ohne Akkorde testen.
 #### Playlist & Favorites
 - [ ] Innerhalb einer Playlist zum nächsten oder vorherigen Song wechseln können.
 - [ ] Playlists umbenennen können.
