@@ -48,6 +48,11 @@
                 <option value="none">Keine Wiedergabelisten vorhanden</option>
             </select>
         </div>
+        <div id="playlist-song-navigation" class="div-song-settings">
+            <button type="button" id="previous-song">← Vorheriges Lied</button>
+            <span id="playlist-song-position" aria-live="polite"></span>
+            <button type="button" id="next-song">Nächstes Lied →</button>
+        </div>
         <div id="presentation-controls" class="div-song-settings">
             <button type="button" id="presentation-toggle" aria-pressed="false" disabled>Präsentationsmodus</button>
         </div>
@@ -64,6 +69,7 @@
 </body>
 </html>
 <script src="/assets/js/main.js"></script>
+<script src="/assets/js/pdf-export.js"></script>
 <script src="/assets/js/song.js"></script>
 <script src="/assets/js/playlist.js"></script>
 <script src="/assets/js/favorites.js"></script>

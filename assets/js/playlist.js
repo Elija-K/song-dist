@@ -9,6 +9,25 @@ function createPlaylist(name) {
     return true;
 }
 
+function renamePlaylist(oldName, newName) {
+    const previousName = String(oldName ?? "").trim();
+    const nextName = String(newName ?? "").trim();
+    if (!previousName || !nextName) return false;
+    if (previousName === nextName) return true;
+
+    const previousKey = `jspl_${previousName}`;
+    const nextKey = `jspl_${nextName}`;
+    const playlist = localStorage.getItem(previousKey);
+
+    if (playlist === null || localStorage.getItem(nextKey) !== null) {
+        return false;
+    }
+
+    localStorage.setItem(nextKey, playlist);
+    localStorage.removeItem(previousKey);
+    return true;
+}
+
 function addtoPlaylist(url, titel, artist, name) {
     const key = "jspl_" + name;
     let playlist;
@@ -70,6 +89,82 @@ function removefromPlaylist(song, name) {
     );
 }
 
+function getPlaylistSongEntries(data) {
+    const entries = [];
+    const addSongs = songs => {
+        songs.forEach((song, index) => {
+            entries.push({ song, songs, index });
+        });
+    };
+
+    if (Array.isArray(data)) {
+        data.forEach((entry, index) => {
+            if (Array.isArray(entry?.songs)) {
+                addSongs(entry.songs);
+            } else {
+                entries.push({ song: entry, songs: data, index });
+            }
+        });
+    } else if (Array.isArray(data?.songs)) {
+        addSongs(data.songs);
+    }
+
+    return entries;
+}
+
+function movePlaylistSong(name, songUrl, direction) {
+    if (direction !== -1 && direction !== 1) return false;
+
+    const key = `jspl_${name}`;
+    const storedPlaylist = localStorage.getItem(key);
+    if (storedPlaylist === null) return false;
+
+    let data;
+    try {
+        data = JSON.parse(storedPlaylist);
+    } catch (error) {
+        console.error(`Playlist ${name} konnte nicht gelesen werden:`, error);
+        return false;
+    }
+
+    const uniqueSongs = [];
+    const seen = new Set();
+    for (const entry of getPlaylistSongEntries(data)) {
+        const url = typeof entry.song === "string"
+            ? entry.song
+            : entry.song?.url;
+        const normalizedUrl = String(url ?? "")
+            .trim()
+            .replace(/\.cho$/i, "");
+
+        if (!normalizedUrl || seen.has(normalizedUrl)) continue;
+        seen.add(normalizedUrl);
+        uniqueSongs.push({ ...entry, url: normalizedUrl });
+    }
+
+    const currentIndex = uniqueSongs.findIndex(
+        entry => entry.url === String(songUrl).replace(/\.cho$/i, "")
+    );
+    const nextIndex = currentIndex + direction;
+
+    if (
+        currentIndex === -1 ||
+        nextIndex < 0 ||
+        nextIndex >= uniqueSongs.length
+    ) {
+        return false;
+    }
+
+    const current = uniqueSongs[currentIndex];
+    const next = uniqueSongs[nextIndex];
+    const currentSong = current.songs[current.index];
+    current.songs[current.index] = next.songs[next.index];
+    next.songs[next.index] = currentSong;
+
+    localStorage.setItem(key, JSON.stringify(data));
+    return true;
+}
+
 function deletePlaylist(name) {
     // Delete a Playlist
     const playlist_name = "jspl_" + name
@@ -110,3 +205,13 @@ function createPlaylistWithName() {
     location.reload();
     
 }
+
+window.addEventListener("storage", event => {
+    if (
+        (event.key === null || event.key?.startsWith("jspl_")) &&
+        typeof putinPlaylist === "function" &&
+        document.getElementById("select-playlist")
+    ) {
+        putinPlaylist();
+    }
+});

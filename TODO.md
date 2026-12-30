@@ -13,13 +13,12 @@
 - [X] Song-Link direkt teilen können.
 - [X] PDF-Export mit und ohne Akkorde testen.
 #### Playlist & Favorites
-- [ ] Innerhalb einer Playlist zum nächsten oder vorherigen Song wechseln können.
-- [ ] Playlists umbenennen können.
-- [ ] Reihenfolge der Songs in einer Playlist ändern können.
-- [ ] Ganze Playlists als PDF exportieren können.
+- [X] Innerhalb einer Playlist zum nächsten oder vorherigen Song wechseln können.
+- [X] Playlists umbenennen können.
+- [X] Reihenfolge der Songs in einer Playlist ändern können.
+- [X] Ganze Playlists als PDF exportieren können.
 
 ### P3 – Technische Verbesserungen & Architektur
-- [ ] LocalStorage-Verwaltung vereinheitlichen.
 - [ ] Doppelte und unbenutzte JavaScript-Funktionen entfernen.
 - [ ] Songtitel und Metadaten direkt im Manifest speichern, damit die Suche nicht jedes Mal alle 60 Songdateien herunterladen muss.
 - [ ] manifest.json automatisch generieren.

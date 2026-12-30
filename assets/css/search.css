@@ -38,3 +38,21 @@ h1 {
 .song-tag {
     font-size: 20px;
 }
+
+.playlist-song-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.playlist-song-actions {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 0.25rem;
+    margin-left: auto;
+}
+
+.playlist-song-actions button {
+    min-width: 2rem;
+    margin: 0;
+}

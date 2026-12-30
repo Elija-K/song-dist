@@ -10,6 +10,10 @@ let autoScrollLastFrameTime = null;
 let autoScrollPixelsPerSecond = 0;
 let autoScrollRunning = false;
 let currentPresentationSlide = 0;
+let activePlaylistName = null;
+let playlistSongIdentifiers = [];
+let currentPlaylistSongIndex = -1;
+let playlistNavigationLoading = false;
 const MIN_TRANSPOSE_STEPS = -11;
 const MAX_TRANSPOSE_STEPS = 11;
 // ChordPro does not specify bars per lyric line; two bars is a closer estimate.
@@ -72,6 +76,7 @@ function setSongControlsEnabled(enabled) {
     );
 
     updatePlaylistControls();
+    updatePlaylistSongControls(enabled);
 }
 
 // Load the ChordPro Asset
@@ -101,7 +106,7 @@ function loadPlaylistAsset() {
 }
 
 // Load the Song in the HTML
-async function loadSong() {
+async function loadSong(songIdentifier = null, presentationSlide = null) {
     const songElement = document.getElementById("song");
     setSongControlsEnabled(false);
     setButtonEnabled("chordpro-export", false);
@@ -115,11 +120,19 @@ async function loadSong() {
 
         const params = new URLSearchParams(window.location.search);
         // Support both parameter names used by the song links.
-        const lied = params.get("lied") || params.get("song");
+        const lied = songIdentifier || params.get("lied") || params.get("song");
+        configurePlaylistNavigation(params.get("playlist"), lied);
+
+        const presentationRequested = params.get("presentation") === "1";
+        if (presentationRequested) {
+            document.body.classList.add("presentation-mode");
+        } else if (document.body.classList.contains("presentation-mode")) {
+            setPresentationMode(false);
+        }
 
         if (!lied) {
             songElement.innerText = "Kein Lied angegeben.";
-            return;
+            return false;
         }
 
         const response = await fetch(
@@ -152,15 +165,141 @@ async function loadSong() {
         renderSong();
         setSongControlsEnabled(true);
 
+        if (presentationRequested) {
+            const slides = getPresentationSlides();
+            const requestedSlide = presentationSlide ?? params.get("slide");
+            currentPresentationSlide = requestedSlide === "last"
+                ? slides.length - 1
+                : Number(requestedSlide) || 0;
+            setPresentationMode(true);
+            updatePresentationSlide();
+        }
+
         const title = songElement.querySelector(".title");
         if (title) {
             document.title = title.innerText;
         }
 
+        return true;
     } catch (error) {
         console.error(error);
         songElement.innerText = "Lied konnte nicht geladen werden.";
         setSongControlsEnabled(false);
+        return false;
+    }
+}
+
+function normalizePlaylistSongIdentifier(identifier) {
+    return String(identifier || "").trim().replace(/\.cho$/i, "");
+}
+
+function configurePlaylistNavigation(playlistName, currentSong) {
+    activePlaylistName = playlistName || null;
+    playlistSongIdentifiers = [];
+    currentPlaylistSongIndex = -1;
+
+    if (activePlaylistName) {
+        try {
+            const stored = localStorage.getItem(`jspl_${activePlaylistName}`);
+            if (stored !== null) {
+                const entries = getPlaylistSongEntries(JSON.parse(stored));
+                const seen = new Set();
+                playlistSongIdentifiers = entries
+                    .map(entry => normalizePlaylistSongIdentifier(
+                        typeof entry.song === "string" ? entry.song : entry.song?.url
+                    ))
+                    .filter(identifier => {
+                        if (!identifier || seen.has(identifier)) return false;
+                        seen.add(identifier);
+                        return true;
+                    });
+                currentPlaylistSongIndex = playlistSongIdentifiers.indexOf(
+                    normalizePlaylistSongIdentifier(currentSong)
+                );
+            }
+        } catch (error) {
+            console.error(
+                `Wiedergabeliste "${activePlaylistName}" konnte nicht geladen werden:`,
+                error
+            );
+            activePlaylistName = null;
+            playlistSongIdentifiers = [];
+        }
+    }
+
+    updatePlaylistSongControls(true);
+}
+
+function canNavigatePlaylist(offset) {
+    const nextIndex = currentPlaylistSongIndex + offset;
+    return (
+        currentPlaylistSongIndex >= 0 &&
+        nextIndex >= 0 &&
+        nextIndex < playlistSongIdentifiers.length
+    );
+}
+
+function updatePlaylistSongControls(enabled) {
+    const navigation = document.getElementById("playlist-song-navigation");
+    const previousButton = document.getElementById("previous-song");
+    const nextButton = document.getElementById("next-song");
+    const position = document.getElementById("playlist-song-position");
+    const visible = Boolean(
+        activePlaylistName &&
+        currentPlaylistSongIndex >= 0 &&
+        playlistSongIdentifiers.length
+    );
+
+    navigation?.classList.toggle("playlist-navigation-active", visible);
+    if (position) {
+        position.textContent = visible
+            ? `${currentPlaylistSongIndex + 1} / ${playlistSongIdentifiers.length}`
+            : "";
+    }
+    if (previousButton) {
+        previousButton.disabled =
+            !enabled || playlistNavigationLoading || !canNavigatePlaylist(-1);
+    }
+    if (nextButton) {
+        nextButton.disabled =
+            !enabled || playlistNavigationLoading || !canNavigatePlaylist(1);
+    }
+}
+
+async function navigatePlaylistSong(offset, slide = 0) {
+    if (playlistNavigationLoading || !canNavigatePlaylist(offset)) return;
+
+    const nextSongIndex = currentPlaylistSongIndex + offset;
+    const nextSong = playlistSongIdentifiers[nextSongIndex];
+    const params = new URLSearchParams(window.location.search);
+    params.set("lied", nextSong);
+    params.set("playlist", activePlaylistName);
+
+    if (document.body.classList.contains("presentation-mode")) {
+        params.set("presentation", "1");
+        params.set("slide", String(slide));
+    } else {
+        params.delete("presentation");
+        params.delete("slide");
+    }
+
+    window.history.pushState(
+        window.history.state,
+        "",
+        `${window.location.pathname}?${params}${window.location.hash}`
+    );
+
+    playlistNavigationLoading = true;
+    updatePlaylistSongControls(false);
+    let songLoaded = false;
+    try {
+        songLoaded = await loadSong(nextSong, slide);
+    } finally {
+        playlistNavigationLoading = false;
+        updatePlaylistSongControls(songLoaded);
+        if (songLoaded && document.body.classList.contains("presentation-mode")) {
+            updatePresentationSlide();
+        }
     }
 }
 
@@ -330,386 +469,16 @@ async function PDFexport() {
         return;
     }
 
-    if (!window.html2canvas || !window.jspdf) {
-        alert("Die PDF-Bibliotheken wurden nicht geladen.");
-        return;
-    }
-
-    let wrapper = null;
-
     try {
-        const { jsPDF } = window.jspdf;
-
-        const pdf = new jsPDF({
-            orientation: "portrait",
-            unit: "mm",
-            format: "a4",
-            compress: true
-        });
-
-        // PDF layout
-        const margin = 15;
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
-
-        const contentWidth = pageWidth - 2 * margin;
-        const contentTop = 27;
-        const contentBottom = pageHeight - 26;
-        const contentHeight = contentBottom - contentTop;
-
-        // Create an invisible copy
-        wrapper = document.createElement("div");
-
-        wrapper.style.cssText = `
-            position: fixed;
-            left: -10000px;
-            top: 0;
-            width: 750px;
-            padding: 0;
-            margin: 0;
-            background: white;
-            color: black;
-            box-sizing: border-box;
-        `;
-
-        const clone = song.cloneNode(true);
-
-        clone.style.cssText += `
-            display: block;
-            width: 100%;
-            max-width: none;
-            margin: 0;
-            padding: 0;
-            text-align: left;
-        `;
-
-        clone.style.color = "#111111";
-        clone.querySelectorAll("*").forEach(element => {
-            element.style.color = "#111111";
-        });
-
-        wrapper.appendChild(clone);
-        document.body.appendChild(wrapper);
-
-        await document.fonts.ready;
-
-        const cloneRect = clone.getBoundingClientRect();
-
-        // Render current song appearance
-        const canvas = await html2canvas(clone, {
-            scale: 2,
-            backgroundColor: "#ffffff",
-            useCORS: true,
-            logging: false
-        });
-
-        const pixelsPerMM = canvas.width / contentWidth;
-        const pageHeightPx = Math.floor(
-            contentHeight * pixelsPerMM
-        );
-
-        const canvasScale = canvas.width / cloneRect.width;
-
-        function getY(element, bottom = false) {
-            const rect = element.getBoundingClientRect();
-
-            return Math.max(0, Math.min(
-                canvas.height,
-                Math.round(
-                    (
-                        (bottom ? rect.bottom : rect.top) -
-                        cloneRect.top
-                    ) * canvasScale
-                )
-            ));
-        }
-
-        // Find the smallest paragraph elements
-        const paragraphs = [
-            ...clone.querySelectorAll(".paragraph")
-        ].filter(element =>
-            !element.querySelector(".paragraph")
-        );
-
-        if (!paragraphs.length) {
-            throw new Error(
-                "Keine ChordPro-Paragraphen gefunden."
-            );
-        }
-
-        // Find section heading rows
-        const headingRows = [
-            ...clone.querySelectorAll("tr")
-        ].filter(row =>
-            row.querySelector("td.comment")
-        );
-
-        // Get the visual start of a paragraph including its heading
-        function getBlockStart(paragraph) {
-            const paragraphTop = getY(paragraph);
-
-            const previousHeadings = headingRows
-                .filter(row =>
-                    getY(row, true) <= paragraphTop + 2
-                )
-                .sort((a, b) => getY(a) - getY(b));
-
-            if (!previousHeadings.length) {
-                return paragraphTop;
-            }
-
-            const heading = previousHeadings.at(-1);
-            const headingBottom = getY(heading, true);
-
-            // Only attach the heading if no other paragraph
-            // lies between it and this paragraph
-            const paragraphBetween = paragraphs.some(p =>
-                p !== paragraph &&
-                getY(p) >= headingBottom &&
-                getY(p) < paragraphTop
-            );
-
-            return paragraphBetween
-                ? paragraphTop
-                : getY(heading);
-        }
-
-        // Section starts are the preferred page breaks
-        const sectionStarts = paragraphs
-            .map(getBlockStart)
-            .sort((a, b) => a - b);
-
-        // Include start and end of the song
-        const primaryBreaks = [
-            0,
-            ...sectionStarts.filter(y => y > 0),
-            canvas.height
-        ].filter((v, i, arr) =>
-            i === 0 || v !== arr[i - 1]
-        );
-
-        // Fallback page breaks between complete rows
-        // (never between chords and their lyrics)
-        const rowBreaks = [];
-
-        const rows = [
-            ...clone.querySelectorAll("tr")
-        ].filter(row =>
-            !row.querySelector("tr")
-        );
-
-        for (const row of rows) {
-            const top = getY(row);
-
-            if (top > 0 && top < canvas.height) {
-                rowBreaks.push(top);
-            }
-        }
-
-        // If a row contains only chords, keep it together
-        // with the next lyrics row.
-        const forbiddenBreaks = [];
-
-        for (let i = 0; i < rows.length - 1; i++) {
-            const current = rows[i];
-            const next = rows[i + 1];
-
-            const hasChords = !!current.querySelector(".chord");
-            const hasLyrics = !!current.querySelector(".lyrics");
-            const nextHasLyrics = !!next.querySelector(".lyrics");
-
-            const heading = !!current.querySelector("td.comment");
-
-            if (heading || (hasChords && !hasLyrics && nextHasLyrics)) {
-                forbiddenBreaks.push(getY(next));
-            }
-        }
-
-        // Prefer complete paragraphs, fall back to rows
-        // only for sections that cannot fit on one page.
-        const allowedBreaks = [...new Set([
-            ...primaryBreaks,
-            ...rowBreaks
-        ])].sort((a, b) => a - b)
-          .filter(y =>
-              y === 0 ||
-              y === canvas.height ||
-              !forbiddenBreaks.includes(y)
-          );
-
-        function isInsideParagraph(y) {
-            return paragraphs.some(p =>
-                y > getY(p) &&
-                y < getY(p, true)
-            );
-        }
-
-        // A page boundary is preferred when outside
-        // all complete paragraphs.
-        function findPageBreak(start, maximumEnd) {
-            if (maximumEnd >= canvas.height) {
-                return canvas.height;
-            }
-
-            // 1. Prefer a complete section boundary
-            const preferred = primaryBreaks
-                .filter(y =>
-                    y > start &&
-                    y <= maximumEnd &&
-                    !forbiddenBreaks.includes(y)
-                )
-                .at(-1);
-
-            if (preferred !== undefined) {
-                return preferred;
-            }
-
-            // 2. Fall back to complete row boundaries
-            const fallback = allowedBreaks
-                .filter(y =>
-                    y > start &&
-                    y <= maximumEnd
-                )
-                .at(-1);
-
-            if (fallback !== undefined) {
-                return fallback;
-            }
-
-            throw new Error(
-                "Eine einzelne Akkord-/Textzeile ist zu gross " +
-                "für die PDF-Seite."
-            );
-        }
-
-        // Draw header and footer
-        function addHeaderFooter(pageNumber) {
-            pdf.setFont("helvetica", "bold");
-            pdf.setFontSize(10);
-            pdf.setTextColor(45, 55, 72);
-
-            pdf.text(
-                "JustSongs - songbuch.justsomeone.ch",
-                margin,
-                15
-            );
-
-            pdf.setDrawColor(210, 215, 220);
-            pdf.setLineWidth(0.3);
-
-            pdf.line(
-                margin, 19,
-                pageWidth - margin, 19
-            );
-
-            pdf.line(
-                margin, pageHeight - 20,
-                pageWidth - margin, pageHeight - 20
-            );
-
-            pdf.setFont("helvetica", "normal");
-            pdf.setFontSize(9);
-            pdf.setTextColor(105, 115, 125);
-
-            pdf.text(
-                "Ein Liederbuch von Elija Käser",
-                margin,
-                pageHeight - 13
-            );
-
-            pdf.text(
-                String(pageNumber),
-                pageWidth - margin,
-                pageHeight - 13,
-                { align: "right" }
-            );
-        }
-
-        // Generate PDF pages
-        let startY = 0;
-        let pageNumber = 0;
-
-        while (startY < canvas.height) {
-            const maximumEnd = Math.min(
-                startY + pageHeightPx,
-                canvas.height
-            );
-
-            const endY = findPageBreak(
-                startY,
-                maximumEnd
-            );
-
-            if (endY <= startY) {
-                throw new Error("Ungültiger Seitenumbruch.");
-            }
-
-            const sliceHeight = endY - startY;
-
-            const pageCanvas = document.createElement("canvas");
-            pageCanvas.width = canvas.width;
-            pageCanvas.height = sliceHeight;
-
-            const context = pageCanvas.getContext("2d");
-
-            if (!context) {
-                throw new Error("Canvas konnte nicht erstellt werden.");
-            }
-
-            context.fillStyle = "#ffffff";
-            context.fillRect(
-                0, 0,
-                canvas.width,
-                sliceHeight
-            );
-
-            context.drawImage(
-                canvas,
-                0,
-                startY,
-                canvas.width,
-                sliceHeight,
-                0,
-                0,
-                canvas.width,
-                sliceHeight
-            );
-
-            if (pageNumber > 0) {
-                pdf.addPage();
-            }
-
-            pageNumber++;
-
-            addHeaderFooter(pageNumber);
-
-            pdf.addImage(
-                pageCanvas.toDataURL("image/png"),
-                "PNG",
-                margin,
-                contentTop,
-                contentWidth,
-                sliceHeight / pixelsPerMM
-            );
-
-            startY = endY;
-        }
-
-        // Download PDF
         const filename = (document.title || "Lied")
             .replace(/[\\/:*?"<>|]/g, "_") + ".pdf";
-
-        pdf.save(filename);
-
+        await exportSongCollectionPdf([song], filename);
     } catch (error) {
-        console.error("PDF export failed:", error);
+        console.error("PDF-Export fehlgeschlagen:", error);
         alert(
             "Das PDF konnte nicht erstellt werden: " +
-            error.message
+            (error instanceof Error ? error.message : String(error))
         );
-
-    } finally {
-        wrapper?.remove();
     }
 }
 
@@ -884,6 +653,20 @@ function setPresentationMode(enabled) {
             : "Präsentationsmodus";
         button.setAttribute("aria-pressed", String(enabled));
     }
+
+    const params = new URLSearchParams(window.location.search);
+    if (enabled) {
+        params.set("presentation", "1");
+        params.set("slide", String(currentPresentationSlide));
+    } else {
+        params.delete("presentation");
+        params.delete("slide");
+    }
+    window.history.replaceState(
+        window.history.state,
+        "",
+        `${window.location.pathname}?${params}${window.location.hash}`
+    );
 }
 
 async function togglePresentationMode() {
@@ -951,12 +734,45 @@ function updatePresentationSlide() {
 
     const previousButton = document.getElementById("previous-slide");
     const nextButton = document.getElementById("next-slide");
-    if (previousButton) previousButton.disabled = currentPresentationSlide === 0;
-    if (nextButton) nextButton.disabled = currentPresentationSlide === slides.length - 1;
+    if (previousButton) {
+        previousButton.disabled =
+            playlistNavigationLoading ||
+            (currentPresentationSlide === 0 && !canNavigatePlaylist(-1));
+    }
+    if (nextButton) {
+        nextButton.disabled =
+            playlistNavigationLoading ||
+            (currentPresentationSlide === slides.length - 1 &&
+                !canNavigatePlaylist(1));
+    }
+    updatePlaylistSongControls(!playlistNavigationLoading);
+
+    if (document.body.classList.contains("presentation-mode")) {
+        const params = new URLSearchParams(window.location.search);
+        params.set("presentation", "1");
+        params.set("slide", String(currentPresentationSlide));
+        window.history.replaceState(
+            window.history.state,
+            "",
+            `${window.location.pathname}?${params}${window.location.hash}`
+        );
+    }
 }
 
 function changePresentationSlide(offset) {
-    currentPresentationSlide += offset;
+    const slides = getPresentationSlides();
+    const nextSlide = currentPresentationSlide + offset;
+
+    if (nextSlide < 0) {
+        if (offset < 0) void navigatePlaylistSong(-1, "last");
+        return;
+    }
+    if (nextSlide >= slides.length) {
+        if (offset > 0) void navigatePlaylistSong(1, 0);
+        return;
+    }
+
+    currentPresentationSlide = nextSlide;
     updatePresentationSlide();
     document.getElementById("center-song")?.scrollTo(0, 0);
 }
@@ -1037,6 +853,11 @@ function init() {
         ?.addEventListener("click", () => changePresentationSlide(-1));
     document.getElementById("next-slide")
         ?.addEventListener("click", () => changePresentationSlide(1));
+    document.getElementById("previous-song")
+        ?.addEventListener("click", () => void navigatePlaylistSong(-1));
+    document.getElementById("next-song")
+        ?.addEventListener("click", () => void navigatePlaylistSong(1));
+    window.addEventListener("popstate", () => void loadSong());
     document.addEventListener("fullscreenchange", syncPresentationMode);
     document.addEventListener("keydown", exitPresentationOnEscape);
     setShortlinks();
